@@ -125,8 +125,9 @@ function Onboarding() {
 
   async function addRow(table: "conferences" | "stations" | "districts" | "churches", name: string, parent?: Record<string, string>) {
     if (!userId) return;
-    const payload: Record<string, string> = { name, created_by: userId, ...(parent ?? {}) };
-    const { data, error } = await supabase.from(table).insert(payload).select("id, name").single();
+    const payload = { name, created_by: userId, ...(parent ?? {}) };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.from(table) as any).insert(payload).select("id, name").single();
     if (error) { toast.error(error.message); return; }
     if (!data) return;
     if (table === "conferences") { setConferences((p) => [...p, data].sort((a, b) => a.name.localeCompare(b.name))); setConf(data.id); }
