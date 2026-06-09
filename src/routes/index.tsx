@@ -1,29 +1,70 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { AppLayout } from "@/components/AppLayout";
+import { Composer } from "@/components/Composer";
+import { PostCard, type FeedPost } from "@/components/PostCard";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "Advent — Adventist Social" },
+      { name: "description", content: "A social network built for Seventh-day Adventists to share, encourage, and connect across churches and departments." },
+      { property: "og:title", content: "Advent — Adventist Social" },
+      { property: "og:description", content: "Share, encourage, and connect with the worldwide Adventist family." },
     ],
   }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const navigate = useNavigate();
+  const [userId, setUserId] = useState<string | null>(null);
+  const [churchId, setChurchId] = useState<string | null>(null);
+  const [posts, setPosts] = useState<FeedPost[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) { navigate({ to: "/auth" }); return; }
+      setUserId(u.user.id);
+      const { data: p } = await supabase.from("profiles").select("onboarded").eq("id", u.user.id).maybeSingle();
+      if (!p?.onboarded) { navigate({ to: "/onboarding" }); return; }
+      const { data: m } = await supabase.from("user_memberships").select("church_id").eq("user_id", u.user.id).maybeSingle();
+      setChurchId(m?.church_id ?? null);
+    })();
+  }, [navigate]);
+
+  const loadPosts = useCallback(async () => {
+    setLoading(true);
+    const { data } = await supabase
+      .from("posts")
+      .select("id, author_id, content, image_url, scope, created_at, profile:profiles(display_name, avatar_url)")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    setPosts((data ?? []) as never);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { if (userId) loadPosts(); }, [userId, loadPosts]);
+
+  if (!userId) {
+    return <div className="grid min-h-screen place-items-center text-muted-foreground">Loading…</div>;
+  }
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <AppLayout>
+      <div className="space-y-3">
+        <Composer userId={userId} churchId={churchId} onPosted={loadPosts} />
+        {loading && <p className="text-center text-sm text-muted-foreground">Loading feed…</p>}
+        {!loading && posts.length === 0 && (
+          <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+            No posts yet. Be the first to share an encouragement!
+          </div>
+        )}
+        {posts.map((p) => <PostCard key={p.id} post={p} currentUserId={userId} />)}
+      </div>
+    </AppLayout>
   );
 }
