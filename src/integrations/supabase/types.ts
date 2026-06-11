@@ -120,6 +120,30 @@ export type Database = {
           },
         ]
       }
+      follows: {
+        Row: {
+          created_at: string
+          follower_id: string
+          id: string
+          target_id: string
+          target_type: string
+        }
+        Insert: {
+          created_at?: string
+          follower_id: string
+          id?: string
+          target_id: string
+          target_type: string
+        }
+        Update: {
+          created_at?: string
+          follower_id?: string
+          id?: string
+          target_id?: string
+          target_type?: string
+        }
+        Relationships: []
+      }
       post_comments: {
         Row: {
           author_id: string
@@ -187,8 +211,10 @@ export type Database = {
           department_id: string | null
           id: string
           image_url: string | null
+          is_reel: boolean
           scope: Database["public"]["Enums"]["post_scope"]
           updated_at: string
+          video_url: string | null
         }
         Insert: {
           author_id: string
@@ -198,8 +224,10 @@ export type Database = {
           department_id?: string | null
           id?: string
           image_url?: string | null
+          is_reel?: boolean
           scope?: Database["public"]["Enums"]["post_scope"]
           updated_at?: string
+          video_url?: string | null
         }
         Update: {
           author_id?: string
@@ -209,8 +237,10 @@ export type Database = {
           department_id?: string | null
           id?: string
           image_url?: string | null
+          is_reel?: boolean
           scope?: Database["public"]["Enums"]["post_scope"]
           updated_at?: string
+          video_url?: string | null
         }
         Relationships: [
           {
@@ -258,6 +288,32 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      saved_posts: {
+        Row: {
+          created_at: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_posts_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       stations: {
         Row: {
