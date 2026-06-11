@@ -57,7 +57,7 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
             const Icon = t.icon;
             return (
               <Link key={t.to} to={t.to} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] ${active ? "text-primary" : "text-muted-foreground"}`}>
-                <Icon className={`h-5 w-5 ${active ? "fill-current/10" : ""}`} />
+                <Icon className="h-5 w-5" />
                 <span>{t.label}</span>
               </Link>
             );
