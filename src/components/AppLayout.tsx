@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Home, LogOut, User as UserIcon, Sun } from "lucide-react";
+import { Home, LogOut, User as UserIcon, Sun, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +32,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
             )}
             <Button asChild variant="ghost" size="icon">
               <Link to="/"><Home className="h-5 w-5" /></Link>
+            </Button>
+            <Button asChild variant="ghost" size="icon">
+              <Link to="/advent-ai"><Sparkles className="h-5 w-5" /></Link>
             </Button>
             <Button asChild variant="ghost" size="icon">
               <Link to="/profile"><UserIcon className="h-5 w-5" /></Link>
