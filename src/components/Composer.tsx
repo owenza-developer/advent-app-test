@@ -5,36 +5,37 @@ import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ImagePlus, X } from "lucide-react";
+import { ImagePlus, Video, X, Film } from "lucide-react";
 
 type Scope = "public" | "church" | "department";
 type Dept = { id: string; name: string };
 
-export function Composer({ userId, churchId, onPosted }: { userId: string; churchId: string | null; onPosted: () => void }) {
+export function Composer({ userId, churchId, onPosted, reelMode = false }: { userId: string; churchId: string | null; onPosted: () => void; reelMode?: boolean }) {
   const [content, setContent] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [fileKind, setFileKind] = useState<"image" | "video" | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [scope, setScope] = useState<Scope>("public");
   const [departmentId, setDepartmentId] = useState<string | null>(null);
   const [departments, setDepartments] = useState<Dept[]>([]);
+  const [isReel, setIsReel] = useState(reelMode);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     supabase.from("user_departments").select("department_id, departments(id, name)").eq("user_id", userId)
       .then(({ data }) => {
-        const list = (data ?? []).map((r) => {
-          const d = r.departments as unknown as Dept;
-          return d;
-        }).filter(Boolean);
+        const list = (data ?? []).map((r) => r.departments as unknown as Dept).filter(Boolean);
         setDepartments(list);
         if (list[0]) setDepartmentId(list[0].id);
       });
   }, [userId]);
 
-  function onFile(f: File | null) {
+  function onFile(f: File | null, kind: "image" | "video" | null) {
     setFile(f);
+    setFileKind(kind);
     if (preview) URL.revokeObjectURL(preview);
     setPreview(f ? URL.createObjectURL(f) : null);
+    if (kind === "video") setIsReel(true);
   }
 
   async function submit() {
@@ -42,18 +43,22 @@ export function Composer({ userId, churchId, onPosted }: { userId: string; churc
     setBusy(true);
     try {
       let image_url: string | null = null;
+      let video_url: string | null = null;
       if (file) {
-        const ext = file.name.split(".").pop() ?? "jpg";
+        const ext = file.name.split(".").pop() ?? (fileKind === "video" ? "mp4" : "jpg");
         const path = `${userId}/${Date.now()}.${ext}`;
         const { error: upErr } = await supabase.storage.from("post-media").upload(path, file);
         if (upErr) throw upErr;
         const { data: signed } = await supabase.storage.from("post-media").createSignedUrl(path, 60 * 60 * 24 * 365);
-        image_url = signed?.signedUrl ?? null;
+        if (fileKind === "video") video_url = signed?.signedUrl ?? null;
+        else image_url = signed?.signedUrl ?? null;
       }
       const row = {
         author_id: userId,
         content: content.trim() || null,
         image_url,
+        video_url,
+        is_reel: isReel && !!video_url,
         scope,
         church_id: scope === "church" ? churchId : null,
         department_id: scope === "department" ? departmentId : null,
@@ -62,7 +67,7 @@ export function Composer({ userId, churchId, onPosted }: { userId: string; churc
       const { error } = await (supabase.from("posts") as any).insert(row);
       if (error) throw error;
       setContent("");
-      onFile(null);
+      onFile(null, null);
       onPosted();
       toast.success("Posted");
     } catch (e) {
@@ -75,7 +80,7 @@ export function Composer({ userId, churchId, onPosted }: { userId: string; churc
   return (
     <Card className="p-3">
       <Textarea
-        placeholder="Share an encouragement, photo, or testimony…"
+        placeholder={reelMode ? "Caption your reel…" : "Share an encouragement, photo, video, or testimony…"}
         value={content}
         onChange={(e) => setContent(e.target.value)}
         rows={3}
@@ -83,8 +88,12 @@ export function Composer({ userId, churchId, onPosted }: { userId: string; churc
       />
       {preview && (
         <div className="relative mt-2">
-          <img src={preview} alt="preview" className="max-h-72 w-full rounded-md object-cover" />
-          <button type="button" onClick={() => onFile(null)} className="absolute right-2 top-2 rounded-full bg-black/60 p-1 text-white">
+          {fileKind === "video" ? (
+            <video src={preview} controls className="max-h-80 w-full rounded-md bg-black" />
+          ) : (
+            <img src={preview} alt="preview" className="max-h-72 w-full rounded-md object-cover" />
+          )}
+          <button type="button" onClick={() => onFile(null, null)} className="absolute right-2 top-2 rounded-full bg-black/60 p-1 text-white">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -92,8 +101,19 @@ export function Composer({ userId, churchId, onPosted }: { userId: string; churc
       <div className="mt-2 flex flex-wrap items-center gap-2 border-t pt-2">
         <label className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-sm hover:bg-accent">
           <ImagePlus className="h-4 w-4 text-primary" /> Photo
-          <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
+          <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null, "image")} />
         </label>
+        <label className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-sm hover:bg-accent">
+          <Video className="h-4 w-4 text-primary" /> Video
+          <input type="file" accept="video/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null, "video")} />
+        </label>
+        {fileKind === "video" && (
+          <label className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-accent">
+            <Film className="h-3 w-3" />
+            <input type="checkbox" checked={isReel} onChange={(e) => setIsReel(e.target.checked)} className="h-3 w-3" />
+            Reel
+          </label>
+        )}
         <div className="ml-auto flex items-center gap-2">
           <Select value={scope} onValueChange={(v) => setScope(v as Scope)}>
             <SelectTrigger className="h-8 w-[130px] text-xs"><SelectValue /></SelectTrigger>

@@ -40,7 +40,8 @@ function Index() {
     setLoading(true);
     const { data } = await supabase
       .from("posts")
-      .select("id, author_id, content, image_url, scope, created_at, profile:profiles(display_name, avatar_url)")
+      .select("id, author_id, content, image_url, video_url, is_reel, scope, created_at, profile:profiles(display_name, avatar_url)")
+      .eq("is_reel", false)
       .order("created_at", { ascending: false })
       .limit(50);
     setPosts((data ?? []) as never);
@@ -48,6 +49,18 @@ function Index() {
   }, []);
 
   useEffect(() => { if (userId) loadPosts(); }, [userId, loadPosts]);
+
+  // Realtime: prepend new posts as they appear
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase
+      .channel("posts-feed")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts" }, () => {
+        loadPosts();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [userId, loadPosts]);
 
   if (!userId) {
     return <div className="grid min-h-screen place-items-center text-muted-foreground">Loading…</div>;
