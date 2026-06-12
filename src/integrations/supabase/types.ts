@@ -268,6 +268,7 @@ export type Database = {
           id: string
           onboarded: boolean
           updated_at: string
+          username: string
         }
         Insert: {
           avatar_url?: string | null
@@ -277,6 +278,7 @@ export type Database = {
           id: string
           onboarded?: boolean
           updated_at?: string
+          username: string
         }
         Update: {
           avatar_url?: string | null
@@ -286,6 +288,7 @@ export type Database = {
           id?: string
           onboarded?: boolean
           updated_at?: string
+          username?: string
         }
         Relationships: []
       }
@@ -437,7 +440,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      email_for_username: { Args: { _username: string }; Returns: string }
+      username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
       post_scope: "public" | "church" | "department"
