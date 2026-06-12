@@ -15,7 +15,7 @@ export type FeedPost = {
   is_reel?: boolean;
   scope: "public" | "church" | "department";
   created_at: string;
-  profile?: { display_name: string; avatar_url: string | null } | null;
+  profile?: { display_name: string; username?: string; avatar_url: string | null } | null;
 };
 
 function timeAgo(iso: string) {
