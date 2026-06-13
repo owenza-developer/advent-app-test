@@ -1,0 +1,123 @@
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { AppLayout } from "@/components/AppLayout";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { MessageSquare, UserPlus, UserCheck } from "lucide-react";
+import { PostCard, type FeedPost } from "@/components/PostCard";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/u/$username")({
+  head: ({ params }) => ({ meta: [{ title: `@${params.username} — AdventNet` }] }),
+  component: UserProfile,
+});
+
+type Prof = { id: string; display_name: string; username: string; avatar_url: string | null; bio: string | null };
+
+function UserProfile() {
+  const { username } = Route.useParams();
+  const navigate = useNavigate();
+  const [me, setMe] = useState<string | null>(null);
+  const [prof, setProf] = useState<Prof | null>(null);
+  const [posts, setPosts] = useState<FeedPost[]>([]);
+  const [following, setFollowing] = useState(false);
+  const [counts, setCounts] = useState({ posts: 0, followers: 0, following: 0 });
+  const [busyMsg, setBusyMsg] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) { navigate({ to: "/auth" }); return; }
+      setMe(u.user.id);
+
+      const { data: p } = await supabase.from("profiles").select("id, display_name, username, avatar_url, bio").ilike("username", username).maybeSingle();
+      if (!p) return;
+      setProf(p as Prof);
+
+      const { data: raw } = await supabase.from("posts").select("id, author_id, content, image_url, video_url, is_reel, scope, created_at").eq("author_id", p.id).order("created_at", { ascending: false });
+      setPosts((raw ?? []).map((r) => ({ ...r, profile: { display_name: p.display_name, username: p.username, avatar_url: p.avatar_url } })) as FeedPost[]);
+
+      const [pc, fc, gc] = await Promise.all([
+        supabase.from("posts").select("id", { count: "exact", head: true }).eq("author_id", p.id),
+        supabase.from("follows").select("id", { count: "exact", head: true }).eq("target_type", "user").eq("target_id", p.id),
+        supabase.from("follows").select("id", { count: "exact", head: true }).eq("follower_id", p.id),
+      ]);
+      setCounts({ posts: pc.count ?? 0, followers: fc.count ?? 0, following: gc.count ?? 0 });
+
+      if (u.user.id !== p.id) {
+        const { data: f } = await supabase.from("follows").select("id").eq("follower_id", u.user.id).eq("target_type", "user").eq("target_id", p.id).maybeSingle();
+        setFollowing(!!f);
+      }
+    })();
+  }, [username, navigate]);
+
+  async function toggleFollow() {
+    if (!me || !prof) return;
+    if (following) {
+      setFollowing(false);
+      await supabase.from("follows").delete().eq("follower_id", me).eq("target_type", "user").eq("target_id", prof.id);
+    } else {
+      setFollowing(true);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (supabase.from("follows") as any).insert({ follower_id: me, target_type: "user", target_id: prof.id });
+    }
+  }
+
+  async function message() {
+    if (!prof) return;
+    setBusyMsg(true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.rpc as any)("start_dm", { _other: prof.id });
+    setBusyMsg(false);
+    if (error) return toast.error(error.message);
+    navigate({ to: "/messages/$id", params: { id: String(data) } });
+  }
+
+  if (!prof) {
+    return <AppLayout><div className="p-6 text-center text-sm text-muted-foreground">Loading profile…</div></AppLayout>;
+  }
+  const initial = (prof.display_name || "?").charAt(0).toUpperCase();
+  const isMe = me === prof.id;
+
+  return (
+    <AppLayout>
+      <div className="space-y-3">
+        <Card className="p-4">
+          <div className="flex items-center gap-4">
+            <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-full bg-primary/15 text-2xl font-semibold text-primary">
+              {prof.avatar_url ? <img src={prof.avatar_url} alt="" className="h-full w-full object-cover" /> : initial}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-lg font-semibold">{prof.display_name}</p>
+              <p className="truncate text-sm text-muted-foreground">@{prof.username}</p>
+              {prof.bio && <p className="mt-1 text-sm">{prof.bio}</p>}
+            </div>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t pt-3 text-center">
+            <div><p className="text-lg font-semibold">{counts.posts}</p><p className="text-xs text-muted-foreground">Posts</p></div>
+            <div><p className="text-lg font-semibold">{counts.followers}</p><p className="text-xs text-muted-foreground">Followers</p></div>
+            <div><p className="text-lg font-semibold">{counts.following}</p><p className="text-xs text-muted-foreground">Following</p></div>
+          </div>
+          {!isMe && (
+            <div className="mt-3 flex gap-2">
+              <Button onClick={toggleFollow} variant={following ? "secondary" : "default"} className="flex-1">
+                {following ? <><UserCheck className="mr-1 h-4 w-4" />Following</> : <><UserPlus className="mr-1 h-4 w-4" />Follow</>}
+              </Button>
+              <Button onClick={message} disabled={busyMsg} variant="outline" className="flex-1">
+                <MessageSquare className="mr-1 h-4 w-4" /> Message
+              </Button>
+            </div>
+          )}
+          {isMe && <Link to="/profile" className="mt-3 block"><Button variant="outline" className="w-full">Edit profile</Button></Link>}
+        </Card>
+
+        <h2 className="px-1 text-sm font-semibold text-muted-foreground">Posts</h2>
+        {posts.length === 0 && (
+          <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">No posts yet.</div>
+        )}
+        {me && posts.map((p) => <PostCard key={p.id} post={p} currentUserId={me} />)}
+      </div>
+    </AppLayout>
+  );
+}
