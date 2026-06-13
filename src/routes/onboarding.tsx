@@ -1,87 +1,17 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Check, ChevronRight } from "lucide-react";
+import { OrgCombobox, type Row } from "@/components/OrgCombobox";
 
 export const Route = createFileRoute("/onboarding")({
-  head: () => ({ meta: [{ title: "Welcome — Advent" }] }),
+  head: () => ({ meta: [{ title: "Welcome — AdventNet" }] }),
   component: Onboarding,
 });
-
-type Row = { id: string; name: string };
-
-function Selector({
-  label,
-  items,
-  value,
-  onSelect,
-  onCreate,
-  disabled,
-}: {
-  label: string;
-  items: Row[];
-  value: string | null;
-  onSelect: (id: string) => void;
-  onCreate: (name: string) => Promise<void>;
-  disabled?: boolean;
-}) {
-  const [filter, setFilter] = useState("");
-  const [creating, setCreating] = useState(false);
-  const filtered = items.filter((i) => i.name.toLowerCase().includes(filter.toLowerCase()));
-  const exact = items.some((i) => i.name.toLowerCase() === filter.trim().toLowerCase());
-
-  return (
-    <div className="space-y-2">
-      <Label className="text-sm font-medium">{label}</Label>
-      <Input
-        placeholder={`Search or add ${label.toLowerCase()}…`}
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-        disabled={disabled}
-      />
-      <div className="max-h-44 overflow-y-auto rounded-md border bg-card">
-        {filtered.length === 0 && (
-          <div className="px-3 py-2 text-sm text-muted-foreground">No matches</div>
-        )}
-        {filtered.map((i) => (
-          <button
-            type="button"
-            key={i.id}
-            onClick={() => onSelect(i.id)}
-            className={`flex w-full items-center justify-between border-b px-3 py-2 text-left text-sm last:border-b-0 hover:bg-accent ${value === i.id ? "bg-accent font-medium" : ""}`}
-          >
-            <span>{i.name}</span>
-            {value === i.id && <Check className="h-4 w-4 text-primary" />}
-          </button>
-        ))}
-      </div>
-      {filter.trim() && !exact && !disabled && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={creating}
-          onClick={async () => {
-            setCreating(true);
-            try {
-              await onCreate(filter.trim());
-              setFilter("");
-            } finally {
-              setCreating(false);
-            }
-          }}
-        >
-          {creating ? "Adding…" : `+ Add "${filter.trim()}"`}
-        </Button>
-      )}
-    </div>
-  );
-}
 
 function Onboarding() {
   const navigate = useNavigate();
@@ -125,7 +55,7 @@ function Onboarding() {
 
   async function addRow(table: "conferences" | "stations" | "districts" | "churches", name: string, parent?: Record<string, string>) {
     if (!userId) return;
-    const payload = { name, created_by: userId, ...(parent ?? {}) };
+    const payload = { name: name.toUpperCase(), created_by: userId, ...(parent ?? {}) };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data, error } = await (supabase.from(table) as any).insert(payload).select("id, name").single();
     if (error) { toast.error(error.message); return; }
@@ -151,27 +81,33 @@ function Onboarding() {
       }
       const { error: e3 } = await supabase.from("profiles").update({ onboarded: true }).eq("id", userId);
       if (e3) throw e3;
-      toast.success("Welcome to Advent!");
+      toast.success("Welcome to AdventNet!");
       navigate({ to: "/" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save");
-    } finally {
-      setSaving(false);
-    }
+    } finally { setSaving(false); }
   }
 
   const steps = [
     { title: "Conference", value: conf, render: () => (
-      <Selector label="Conference" items={conferences} value={conf} onSelect={(id) => { setConf(id); setStation(null); setDistrict(null); setChurch(null); }} onCreate={(n) => addRow("conferences", n)} />
+      <OrgCombobox label="Conference" items={conferences} value={conf}
+        onSelect={(id) => { setConf(id); setStation(null); setDistrict(null); setChurch(null); }}
+        onCreate={(n) => addRow("conferences", n)} />
     )},
     { title: "Station", value: station, render: () => (
-      <Selector label="Station / Field" items={stations} value={station} onSelect={(id) => { setStation(id); setDistrict(null); setChurch(null); }} onCreate={(n) => addRow("stations", n, { conference_id: conf! })} disabled={!conf} />
+      <OrgCombobox label="Station / Field" items={stations} value={station}
+        onSelect={(id) => { setStation(id); setDistrict(null); setChurch(null); }}
+        onCreate={(n) => addRow("stations", n, { conference_id: conf! })} disabled={!conf} />
     )},
     { title: "District", value: district, render: () => (
-      <Selector label="District" items={districts} value={district} onSelect={(id) => { setDistrict(id); setChurch(null); }} onCreate={(n) => addRow("districts", n, { station_id: station! })} disabled={!station} />
+      <OrgCombobox label="District" items={districts} value={district}
+        onSelect={(id) => { setDistrict(id); setChurch(null); }}
+        onCreate={(n) => addRow("districts", n, { station_id: station! })} disabled={!station} />
     )},
     { title: "Church", value: church, render: () => (
-      <Selector label="Local Church" items={churches} value={church} onSelect={setChurch} onCreate={(n) => addRow("churches", n, { district_id: district! })} disabled={!district} />
+      <OrgCombobox label="Local Church" items={churches} value={church}
+        onSelect={setChurch}
+        onCreate={(n) => addRow("churches", n, { district_id: district! })} disabled={!district} />
     )},
     { title: "Departments", value: depts.size ? "y" : null, render: () => (
       <div className="space-y-2">
@@ -180,12 +116,9 @@ function Onboarding() {
           {departments.map((d) => {
             const on = depts.has(d.id);
             return (
-              <button
-                type="button"
-                key={d.id}
-                onClick={() => setDepts((prev) => { const n = new Set(prev); on ? n.delete(d.id) : n.add(d.id); return n; })}
-                className={`rounded-md border p-2 text-left text-sm transition ${on ? "border-primary bg-accent" : "hover:bg-muted"}`}
-              >
+              <button type="button" key={d.id}
+                onClick={() => setDepts((prev) => { const n = new Set(prev); if (on) n.delete(d.id); else n.add(d.id); return n; })}
+                className={`rounded-md border p-2 text-left text-sm transition ${on ? "border-primary bg-accent" : "hover:bg-muted"}`}>
                 <span className="flex items-center justify-between">
                   {d.name}
                   {on && <Check className="h-4 w-4 text-primary" />}

@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Home, LogOut, User as UserIcon, Sun, Sparkles, Film, Bookmark } from "lucide-react";
+import { Home, LogOut, User as UserIcon, Sun, Sparkles, Film, Bookmark, MessageSquare, Users as UsersIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +7,7 @@ import { useSabbath } from "@/lib/useSabbath";
 
 export function AppLayout({ children, fullBleed = false }: { children: ReactNode; fullBleed?: boolean }) {
   const navigate = useNavigate();
-  const { isSabbath } = useSabbath();
+  const { isSabbath, toggle } = useSabbath();
   const path = useRouterState({ select: (s) => s.location.pathname });
 
   async function signOut() {
@@ -16,41 +16,41 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
   }
 
   const tabs = [
-    { to: "/", icon: Home, label: "Feed" },
+    { to: "/", icon: Home, label: "Home" },
     { to: "/reels", icon: Film, label: "Reels" },
-    { to: "/advent-ai", icon: Sparkles, label: "Advent AI" },
-    { to: "/saved", icon: Bookmark, label: "Saved" },
+    { to: "/groups", icon: UsersIcon, label: "Groups" },
+    { to: "/messages", icon: MessageSquare, label: "Chats" },
     { to: "/profile", icon: UserIcon, label: "Me" },
   ] as const;
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-16">
-      <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/70">
+      <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2">
             <div className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground font-bold">A</div>
-            <span className="text-lg font-semibold tracking-tight">Advent</span>
+            <span className="text-lg font-semibold tracking-tight">AdventNet</span>
           </Link>
           <div className="flex items-center gap-1">
-            {isSabbath && (
-              <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-accent px-2 py-1 text-xs font-medium text-accent-foreground">
-                <Sun className="h-3 w-3" /> Sabbath
-              </span>
-            )}
-            <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sign out">
-              <LogOut className="h-5 w-5" />
-            </Button>
+            <Link to="/saved" className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent" aria-label="Saved"><Bookmark className="h-5 w-5" /></Link>
+            <Link to="/advent-ai" className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent" aria-label="AI"><Sparkles className="h-5 w-5" /></Link>
+            <Link to="/messages" className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent" aria-label="Messages"><MessageSquare className="h-5 w-5" /></Link>
+            <button onClick={toggle} aria-label="Toggle Sabbath mode"
+              className={`grid h-9 w-9 place-items-center rounded-full hover:bg-accent ${isSabbath ? "text-amber-500" : ""}`}>
+              <Sun className="h-5 w-5" />
+            </button>
+            <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sign out"><LogOut className="h-5 w-5" /></Button>
           </div>
         </div>
         {isSabbath && (
-          <div className="border-t bg-accent/60 px-4 py-2 text-center text-sm text-accent-foreground">
+          <div className="border-t bg-amber-50 px-4 py-2 text-center text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
             🕯️ Happy Sabbath — a blessed rest to you and your family.
           </div>
         )}
       </header>
       <main className={fullBleed ? "" : "mx-auto max-w-2xl px-3 py-4 sm:px-4"}>{children}</main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t bg-card/95 backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center justify-around">
           {tabs.map((t) => {
             const active = path === t.to;

@@ -10,12 +10,14 @@ import { ImagePlus, Video, X, Film } from "lucide-react";
 type Scope = "public" | "church" | "department";
 type Dept = { id: string; name: string };
 
-export function Composer({ userId, churchId, onPosted, reelMode = false }: { userId: string; churchId: string | null; onPosted: () => void; reelMode?: boolean }) {
+export function Composer({ userId, churchId, onPosted, reelMode = false, groupId = null }: {
+  userId: string; churchId: string | null; onPosted: () => void; reelMode?: boolean; groupId?: string | null;
+}) {
   const [content, setContent] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [fileKind, setFileKind] = useState<"image" | "video" | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [scope, setScope] = useState<Scope>("public");
+  const [scope, setScope] = useState<Scope>(groupId ? "public" : "public");
   const [departmentId, setDepartmentId] = useState<string | null>(null);
   const [departments, setDepartments] = useState<Dept[]>([]);
   const [isReel, setIsReel] = useState(reelMode);
@@ -31,8 +33,7 @@ export function Composer({ userId, churchId, onPosted, reelMode = false }: { use
   }, [userId]);
 
   function onFile(f: File | null, kind: "image" | "video" | null) {
-    setFile(f);
-    setFileKind(kind);
+    setFile(f); setFileKind(kind);
     if (preview) URL.revokeObjectURL(preview);
     setPreview(f ? URL.createObjectURL(f) : null);
     if (kind === "video") setIsReel(true);
@@ -58,10 +59,11 @@ export function Composer({ userId, churchId, onPosted, reelMode = false }: { use
         content: content.trim() || null,
         image_url,
         video_url,
-        is_reel: isReel && !!video_url,
-        scope,
-        church_id: scope === "church" ? churchId : null,
-        department_id: scope === "department" ? departmentId : null,
+        is_reel: !!video_url && isReel,
+        scope: groupId ? "public" : scope,
+        church_id: !groupId && scope === "church" ? churchId : null,
+        department_id: !groupId && scope === "department" ? departmentId : null,
+        group_id: groupId,
       };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { error } = await (supabase.from("posts") as any).insert(row);
@@ -69,30 +71,24 @@ export function Composer({ userId, churchId, onPosted, reelMode = false }: { use
       setContent("");
       onFile(null, null);
       onPosted();
-      toast.success("Posted");
+      toast.success(video_url && isReel ? "Reel posted" : "Posted");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not post");
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   return (
     <Card className="p-3">
       <Textarea
         placeholder={reelMode ? "Caption your reel…" : "Share an encouragement, photo, video, or testimony…"}
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        rows={3}
+        value={content} onChange={(e) => setContent(e.target.value)} rows={3}
         className="border-0 shadow-none focus-visible:ring-0 resize-none p-2"
       />
       {preview && (
         <div className="relative mt-2">
-          {fileKind === "video" ? (
-            <video src={preview} controls className="max-h-80 w-full rounded-md bg-black" />
-          ) : (
-            <img src={preview} alt="preview" className="max-h-72 w-full rounded-md object-cover" />
-          )}
+          {fileKind === "video"
+            ? <video src={preview} controls className="max-h-80 w-full rounded-md bg-black" />
+            : <img src={preview} alt="preview" className="max-h-72 w-full rounded-md object-cover" />}
           <button type="button" onClick={() => onFile(null, null)} className="absolute right-2 top-2 rounded-full bg-black/60 p-1 text-white">
             <X className="h-4 w-4" />
           </button>
@@ -115,15 +111,17 @@ export function Composer({ userId, churchId, onPosted, reelMode = false }: { use
           </label>
         )}
         <div className="ml-auto flex items-center gap-2">
-          <Select value={scope} onValueChange={(v) => setScope(v as Scope)}>
-            <SelectTrigger className="h-8 w-[130px] text-xs"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="public">🌍 Public</SelectItem>
-              <SelectItem value="church" disabled={!churchId}>⛪ My church</SelectItem>
-              <SelectItem value="department" disabled={departments.length === 0}>🛠️ Department</SelectItem>
-            </SelectContent>
-          </Select>
-          {scope === "department" && departments.length > 0 && (
+          {!groupId && (
+            <Select value={scope} onValueChange={(v) => setScope(v as Scope)}>
+              <SelectTrigger className="h-8 w-[130px] text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="public">🌍 Public</SelectItem>
+                <SelectItem value="church" disabled={!churchId}>⛪ My church</SelectItem>
+                <SelectItem value="department" disabled={departments.length === 0}>🛠️ Department</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+          {!groupId && scope === "department" && departments.length > 0 && (
             <Select value={departmentId ?? undefined} onValueChange={setDepartmentId}>
               <SelectTrigger className="h-8 w-[140px] text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>

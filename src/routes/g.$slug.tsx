@@ -1,0 +1,109 @@
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { AppLayout } from "@/components/AppLayout";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Lock, Globe2, MessageSquare } from "lucide-react";
+import { Composer } from "@/components/Composer";
+import { PostCard, type FeedPost } from "@/components/PostCard";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/g/$slug")({
+  head: ({ params }) => ({ meta: [{ title: `${params.slug} — Group` }] }),
+  component: GroupPage,
+});
+
+type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private" };
+
+function GroupPage() {
+  const { slug } = Route.useParams();
+  const navigate = useNavigate();
+  const [me, setMe] = useState<string | null>(null);
+  const [group, setGroup] = useState<Group | null>(null);
+  const [isMember, setIsMember] = useState(false);
+  const [memberCount, setMemberCount] = useState(0);
+  const [posts, setPosts] = useState<FeedPost[]>([]);
+
+  const loadPosts = useCallback(async (gid: string) => {
+    const { data: raw } = await supabase.from("posts").select("id, author_id, content, image_url, video_url, is_reel, scope, created_at").eq("group_id", gid).order("created_at", { ascending: false });
+    const list = raw ?? [];
+    const ids = Array.from(new Set(list.map((p) => p.author_id)));
+    let map = new Map<string, { display_name: string; username: string; avatar_url: string | null }>();
+    if (ids.length) {
+      const { data: profs } = await supabase.from("profiles").select("id, display_name, username, avatar_url").in("id", ids);
+      map = new Map((profs ?? []).map((p) => [p.id, { display_name: p.display_name, username: p.username, avatar_url: p.avatar_url }]));
+    }
+    setPosts(list.map((p) => ({ ...p, profile: map.get(p.author_id) ?? null })) as FeedPost[]);
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) { navigate({ to: "/auth" }); return; }
+      setMe(u.user.id);
+      const { data: g } = await supabase.from("groups").select("id, name, slug, description, privacy").eq("slug", slug).maybeSingle();
+      if (!g) return;
+      setGroup(g as Group);
+      const { data: mem } = await supabase.from("group_members").select("user_id").eq("group_id", g.id);
+      setMemberCount((mem ?? []).length);
+      setIsMember((mem ?? []).some((m) => m.user_id === u.user!.id));
+      if (g.privacy === "public" || (mem ?? []).some((m) => m.user_id === u.user!.id)) {
+        loadPosts(g.id);
+      }
+    })();
+  }, [slug, navigate, loadPosts]);
+
+  async function join() {
+    if (!group) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase.rpc as any)("join_group", { _group: group.id });
+    if (error) return toast.error(error.message);
+    toast.success("Joined");
+    setIsMember(true); setMemberCount((c) => c + 1);
+    loadPosts(group.id);
+  }
+
+  async function openChat() {
+    if (!group) return;
+    const { data } = await supabase.from("conversations").select("id").eq("group_id", group.id).maybeSingle();
+    if (data) navigate({ to: "/messages/$id", params: { id: data.id } });
+  }
+
+  if (!group) return <AppLayout><div className="p-6 text-center text-sm text-muted-foreground">Loading group…</div></AppLayout>;
+  const canPost = isMember;
+  const canRead = group.privacy === "public" || isMember;
+
+  return (
+    <AppLayout>
+      <div className="space-y-3">
+        <Card className="p-4">
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-semibold">{group.name}</h1>
+            {group.privacy === "private" ? <Lock className="h-4 w-4" /> : <Globe2 className="h-4 w-4" />}
+          </div>
+          {group.description && <p className="mt-1 text-sm text-muted-foreground">{group.description}</p>}
+          <p className="mt-1 text-xs text-muted-foreground">{memberCount} member{memberCount === 1 ? "" : "s"}</p>
+          <div className="mt-3 flex gap-2">
+            {!isMember && group.privacy === "public" && <Button onClick={join}>Join group</Button>}
+            {!isMember && group.privacy === "private" && <Button disabled variant="outline">Invite only</Button>}
+            {isMember && <Button variant="outline" onClick={openChat}><MessageSquare className="mr-1 h-4 w-4" /> Group chat</Button>}
+            <Link to="/groups"><Button variant="ghost">All groups</Button></Link>
+          </div>
+        </Card>
+
+        {canPost && me && <Composer userId={me} churchId={null} groupId={group.id} onPosted={() => loadPosts(group.id)} />}
+
+        {!canRead && (
+          <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+            This is a private group. Only members can see posts.
+          </div>
+        )}
+        {canRead && posts.length === 0 && (
+          <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">No posts yet.</div>
+        )}
+        {canRead && me && posts.map((p) => <PostCard key={p.id} post={p} currentUserId={me} />)}
+      </div>
+    </AppLayout>
+  );
+}

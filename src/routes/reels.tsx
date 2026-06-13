@@ -13,11 +13,11 @@ type Reel = {
   content: string | null;
   video_url: string | null;
   created_at: string;
-  profile?: { display_name: string; avatar_url: string | null } | null;
+  profile?: { display_name: string; username: string; avatar_url: string | null } | null;
 };
 
 export const Route = createFileRoute("/reels")({
-  head: () => ({ meta: [{ title: "Reels — Advent" }] }),
+  head: () => ({ meta: [{ title: "Reels — AdventNet" }] }),
   component: ReelsPage,
 });
 
@@ -40,19 +40,25 @@ function ReelsPage() {
   }, [navigate]);
 
   const load = useCallback(async () => {
-    const { data } = await supabase
+    // Two-step fetch: any post with a video shows here as a reel
+    const { data: raw } = await supabase
       .from("posts")
-      .select("id, author_id, content, video_url, created_at, profile:profiles(display_name, avatar_url)")
-      .eq("is_reel", true)
+      .select("id, author_id, content, video_url, created_at")
       .not("video_url", "is", null)
       .order("created_at", { ascending: false })
       .limit(30);
-    setReels((data ?? []) as never);
+    const list = raw ?? [];
+    const ids = Array.from(new Set(list.map((r) => r.author_id)));
+    let map = new Map<string, Reel["profile"]>();
+    if (ids.length) {
+      const { data: profs } = await supabase.from("profiles").select("id, display_name, username, avatar_url").in("id", ids);
+      map = new Map((profs ?? []).map((p) => [p.id, { display_name: p.display_name, username: p.username, avatar_url: p.avatar_url }]));
+    }
+    setReels(list.map((r) => ({ ...r, profile: map.get(r.author_id) ?? null })));
   }, []);
 
   useEffect(() => { if (userId) load(); }, [userId, load]);
 
-  // Auto-play the most visible reel
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -130,31 +136,21 @@ function ReelItem({ reel, userId }: { reel: Reel; userId: string }) {
       await (supabase.from("post_likes") as any).insert({ post_id: reel.id, user_id: userId });
     }
   }
-
   async function toggleSave() {
-    if (saved) {
-      setSaved(false);
-      await supabase.from("saved_posts").delete().eq("post_id", reel.id).eq("user_id", userId);
-    } else {
-      setSaved(true);
+    if (saved) { setSaved(false); await supabase.from("saved_posts").delete().eq("post_id", reel.id).eq("user_id", userId); }
+    else { setSaved(true);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (supabase.from("saved_posts") as any).insert({ post_id: reel.id, user_id: userId });
-    }
+      await (supabase.from("saved_posts") as any).insert({ post_id: reel.id, user_id: userId }); }
   }
-
   async function share() {
     const url = `${window.location.origin}/reels`;
-    try {
-      if (navigator.share) await navigator.share({ title: "Advent Reel", text: reel.content ?? "", url });
-      else { await navigator.clipboard.writeText(url); toast.success("Link copied"); }
-    } catch { /* */ }
+    try { if (navigator.share) await navigator.share({ title: "AdventNet Reel", text: reel.content ?? "", url });
+      else { await navigator.clipboard.writeText(url); toast.success("Link copied"); } } catch { /* */ }
   }
 
   return (
     <div className="relative h-full w-full snap-start">
-      {reel.video_url && (
-        <video src={reel.video_url} loop playsInline className="h-full w-full object-contain" />
-      )}
+      {reel.video_url && <video src={reel.video_url} loop playsInline className="h-full w-full object-contain" />}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-white">
         <p className="text-sm font-semibold">{reel.profile?.display_name ?? "Member"}</p>
         {reel.content && <p className="mt-1 line-clamp-3 text-sm opacity-90">{reel.content}</p>}
@@ -164,15 +160,9 @@ function ReelItem({ reel, userId }: { reel: Reel; userId: string }) {
           <Heart className={`h-7 w-7 ${liked ? "fill-red-500 text-red-500" : ""}`} />
           <span className="text-xs">{likes}</span>
         </button>
-        <button className="flex flex-col items-center">
-          <MessageCircle className="h-7 w-7" />
-        </button>
-        <button onClick={toggleSave}>
-          <Bookmark className={`h-7 w-7 ${saved ? "fill-current" : ""}`} />
-        </button>
-        <button onClick={share}>
-          <Share2 className="h-7 w-7" />
-        </button>
+        <button className="flex flex-col items-center"><MessageCircle className="h-7 w-7" /></button>
+        <button onClick={toggleSave}><Bookmark className={`h-7 w-7 ${saved ? "fill-current" : ""}`} /></button>
+        <button onClick={share}><Share2 className="h-7 w-7" /></button>
       </div>
     </div>
   );
