@@ -25,6 +25,10 @@ function GroupPage() {
   const [isMember, setIsMember] = useState(false);
   const [memberCount, setMemberCount] = useState(0);
   const [posts, setPosts] = useState<FeedPost[]>([]);
+  const [myRole, setMyRole] = useState<string | null>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteQ, setInviteQ] = useState("");
+  const [people, setPeople] = useState<Array<{ id: string; display_name: string; username: string }>>([]);
 
   const loadPosts = useCallback(async (gid: string) => {
     const { data: raw } = await supabase.from("posts").select("id, author_id, content, image_url, video_url, is_reel, scope, created_at").eq("group_id", gid).order("created_at", { ascending: false });
