@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Lock, Globe2, MessageSquare } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Lock, Globe2, MessageSquare, UserPlus, Settings as SettingsIcon } from "lucide-react";
 import { Composer } from "@/components/Composer";
 import { PostCard, type FeedPost } from "@/components/PostCard";
 import { toast } from "sonner";
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/g/$slug")({
   component: GroupPage,
 });
 
-type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private" };
+type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private"; members_can_invite: boolean };
 
 function GroupPage() {
   const { slug } = Route.useParams();
@@ -24,6 +25,10 @@ function GroupPage() {
   const [isMember, setIsMember] = useState(false);
   const [memberCount, setMemberCount] = useState(0);
   const [posts, setPosts] = useState<FeedPost[]>([]);
+  const [myRole, setMyRole] = useState<string | null>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteQ, setInviteQ] = useState("");
+  const [people, setPeople] = useState<Array<{ id: string; display_name: string; username: string }>>([]);
 
   const loadPosts = useCallback(async (gid: string) => {
     const { data: raw } = await supabase.from("posts").select("id, author_id, content, image_url, video_url, is_reel, scope, created_at").eq("group_id", gid).order("created_at", { ascending: false });
@@ -42,17 +47,42 @@ function GroupPage() {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) { navigate({ to: "/auth" }); return; }
       setMe(u.user.id);
-      const { data: g } = await supabase.from("groups").select("id, name, slug, description, privacy").eq("slug", slug).maybeSingle();
+      const { data: g } = await supabase.from("groups").select("id, name, slug, description, privacy, members_can_invite").eq("slug", slug).maybeSingle();
       if (!g) return;
       setGroup(g as Group);
-      const { data: mem } = await supabase.from("group_members").select("user_id").eq("group_id", g.id);
-      setMemberCount((mem ?? []).length);
-      setIsMember((mem ?? []).some((m) => m.user_id === u.user!.id));
-      if (g.privacy === "public" || (mem ?? []).some((m) => m.user_id === u.user!.id)) {
+      const { data: mem } = await supabase.from("group_members").select("user_id, role").eq("group_id", g.id);
+      const ml = (mem ?? []) as Array<{ user_id: string; role: string }>;
+      setMemberCount(ml.length);
+      const mine = ml.find((m) => m.user_id === u.user!.id);
+      setIsMember(!!mine);
+      setMyRole(mine?.role ?? null);
+      if (g.privacy === "public" || mine) {
         loadPosts(g.id);
       }
     })();
   }, [slug, navigate, loadPosts]);
+
+  async function openInvite() {
+    setInviteOpen((v) => !v);
+    if (!people.length) {
+      const { data } = await supabase.from("profiles").select("id, display_name, username").order("display_name").limit(200);
+      setPeople((data ?? []) as Array<{ id: string; display_name: string; username: string }>);
+    }
+  }
+  async function invite(uid: string) {
+    if (!group || !me) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase.from("group_invites") as any).insert({ group_id: group.id, inviter_id: me, invitee_id: uid });
+    if (error) return toast.error(error.message);
+    toast.success("Invite sent");
+  }
+  async function toggleInvitePerm() {
+    if (!group) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase.from("groups") as any).update({ members_can_invite: !group.members_can_invite }).eq("id", group.id);
+    if (error) return toast.error(error.message);
+    setGroup({ ...group, members_can_invite: !group.members_can_invite });
+  }
 
   async function join() {
     if (!group) return;
@@ -84,13 +114,39 @@ function GroupPage() {
           </div>
           {group.description && <p className="mt-1 text-sm text-muted-foreground">{group.description}</p>}
           <p className="mt-1 text-xs text-muted-foreground">{memberCount} member{memberCount === 1 ? "" : "s"}</p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             {!isMember && group.privacy === "public" && <Button onClick={join}>Join group</Button>}
             {!isMember && group.privacy === "private" && <Button disabled variant="outline">Invite only</Button>}
             {isMember && <Button variant="outline" onClick={openChat}><MessageSquare className="mr-1 h-4 w-4" /> Group chat</Button>}
+            {isMember && (myRole === "owner" || myRole === "admin" || group.members_can_invite) && (
+              <Button variant="outline" onClick={openInvite}><UserPlus className="mr-1 h-4 w-4" /> Invite</Button>
+            )}
+            {(myRole === "owner" || myRole === "admin") && (
+              <Button size="sm" variant="ghost" onClick={toggleInvitePerm}>
+                <SettingsIcon className="mr-1 h-4 w-4" />
+                {group.members_can_invite ? "Members can invite" : "Admins only"}
+              </Button>
+            )}
             <Link to="/groups"><Button variant="ghost">All groups</Button></Link>
           </div>
         </Card>
+
+        {inviteOpen && isMember && (
+          <Card className="space-y-2 p-3">
+            <Input value={inviteQ} onChange={(e) => setInviteQ(e.target.value)} placeholder="Search people by name" />
+            <div className="max-h-72 space-y-1 overflow-y-auto">
+              {people
+                .filter((p) => !inviteQ || p.display_name?.toLowerCase().includes(inviteQ.toLowerCase()) || p.username?.toLowerCase().includes(inviteQ.toLowerCase()))
+                .slice(0, 30)
+                .map((p) => (
+                  <div key={p.id} className="flex items-center justify-between rounded p-2 hover:bg-accent">
+                    <p className="text-sm">{p.display_name} <span className="text-xs text-muted-foreground">@{p.username}</span></p>
+                    <Button size="sm" onClick={() => invite(p.id)}>Invite</Button>
+                  </div>
+                ))}
+            </div>
+          </Card>
+        )}
 
         {canPost && me && <Composer userId={me} churchId={null} groupId={group.id} onPosted={() => loadPosts(group.id)} />}
 
