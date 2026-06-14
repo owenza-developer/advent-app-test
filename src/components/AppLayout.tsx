@@ -33,11 +33,16 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
             <span className="text-lg font-semibold tracking-tight">AdventNet</span>
           </Link>
           <div className="flex items-center gap-1">
+            <Link to="/people" className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent" aria-label="People"><UsersIcon className="h-5 w-5" /></Link>
+            <Link to="/organizations" className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent" aria-label="Organizations"><Building2 className="h-5 w-5" /></Link>
             <Link to="/saved" className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent" aria-label="Saved"><Bookmark className="h-5 w-5" /></Link>
             <Link to="/advent-ai" className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent" aria-label="AI"><Sparkles className="h-5 w-5" /></Link>
+            <NotificationsBell />
             <Link to="/messages" className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent" aria-label="Messages"><MessageSquare className="h-5 w-5" /></Link>
             <button onClick={toggle} aria-label="Toggle Sabbath mode"
               className={`grid h-9 w-9 place-items-center rounded-full hover:bg-accent ${isSabbath ? "text-amber-500" : ""}`}>
+              <Sun className="h-5 w-5" />
+            </button>
               <Sun className="h-5 w-5" />
             </button>
             <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sign out"><LogOut className="h-5 w-5" /></Button>
