@@ -1,9 +1,10 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Home, LogOut, User as UserIcon, Sun, Sparkles, Film, Bookmark, MessageSquare, Users as UsersIcon } from "lucide-react";
+import { Home, LogOut, User as UserIcon, Sun, Sparkles, Film, Bookmark, MessageSquare, Users as UsersIcon, Building2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useSabbath } from "@/lib/useSabbath";
+import { NotificationsBell } from "@/components/NotificationsBell";
 
 export function AppLayout({ children, fullBleed = false }: { children: ReactNode; fullBleed?: boolean }) {
   const navigate = useNavigate();
