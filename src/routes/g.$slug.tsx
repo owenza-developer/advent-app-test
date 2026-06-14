@@ -15,7 +15,7 @@ export const Route = createFileRoute("/g/$slug")({
   component: GroupPage,
 });
 
-type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private" };
+type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private"; members_can_invite: boolean };
 
 function GroupPage() {
   const { slug } = Route.useParams();
