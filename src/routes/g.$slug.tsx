@@ -47,17 +47,42 @@ function GroupPage() {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) { navigate({ to: "/auth" }); return; }
       setMe(u.user.id);
-      const { data: g } = await supabase.from("groups").select("id, name, slug, description, privacy").eq("slug", slug).maybeSingle();
+      const { data: g } = await supabase.from("groups").select("id, name, slug, description, privacy, members_can_invite").eq("slug", slug).maybeSingle();
       if (!g) return;
       setGroup(g as Group);
-      const { data: mem } = await supabase.from("group_members").select("user_id").eq("group_id", g.id);
-      setMemberCount((mem ?? []).length);
-      setIsMember((mem ?? []).some((m) => m.user_id === u.user!.id));
-      if (g.privacy === "public" || (mem ?? []).some((m) => m.user_id === u.user!.id)) {
+      const { data: mem } = await supabase.from("group_members").select("user_id, role").eq("group_id", g.id);
+      const ml = (mem ?? []) as Array<{ user_id: string; role: string }>;
+      setMemberCount(ml.length);
+      const mine = ml.find((m) => m.user_id === u.user!.id);
+      setIsMember(!!mine);
+      setMyRole(mine?.role ?? null);
+      if (g.privacy === "public" || mine) {
         loadPosts(g.id);
       }
     })();
   }, [slug, navigate, loadPosts]);
+
+  async function openInvite() {
+    setInviteOpen((v) => !v);
+    if (!people.length) {
+      const { data } = await supabase.from("profiles").select("id, display_name, username").order("display_name").limit(200);
+      setPeople((data ?? []) as Array<{ id: string; display_name: string; username: string }>);
+    }
+  }
+  async function invite(uid: string) {
+    if (!group || !me) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase.from("group_invites") as any).insert({ group_id: group.id, inviter_id: me, invitee_id: uid });
+    if (error) return toast.error(error.message);
+    toast.success("Invite sent");
+  }
+  async function toggleInvitePerm() {
+    if (!group) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase.from("groups") as any).update({ members_can_invite: !group.members_can_invite }).eq("id", group.id);
+    if (error) return toast.error(error.message);
+    setGroup({ ...group, members_can_invite: !group.members_can_invite });
+  }
 
   async function join() {
     if (!group) return;
