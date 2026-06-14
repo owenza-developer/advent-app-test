@@ -13,6 +13,7 @@ import { Route as SavedRouteImport } from './routes/saved'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PeopleRouteImport } from './routes/people'
+import { Route as OrganizationsRouteImport } from './routes/organizations'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as MessagesRouteImport } from './routes/messages'
@@ -22,9 +23,11 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdventAiRouteImport } from './routes/advent-ai'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
+import { Route as OrgSlugRouteImport } from './routes/org.$slug'
 import { Route as MessagesIdRouteImport } from './routes/messages.$id'
 import { Route as GSlugRouteImport } from './routes/g.$slug'
 import { Route as DIdRouteImport } from './routes/d.$id'
+import { Route as OrgSlugDashboardRouteImport } from './routes/org.$slug.dashboard'
 
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
@@ -44,6 +47,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const PeopleRoute = PeopleRouteImport.update({
   id: '/people',
   path: '/people',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizationsRoute = OrganizationsRouteImport.update({
+  id: '/organizations',
+  path: '/organizations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -91,6 +99,11 @@ const UUsernameRoute = UUsernameRouteImport.update({
   path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrgSlugRoute = OrgSlugRouteImport.update({
+  id: '/org/$slug',
+  path: '/org/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MessagesIdRoute = MessagesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -106,6 +119,11 @@ const DIdRoute = DIdRouteImport.update({
   path: '/d/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrgSlugDashboardRoute = OrgSlugDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => OrgSlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -116,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
+  '/organizations': typeof OrganizationsRoute
   '/people': typeof PeopleRoute
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
@@ -123,7 +142,9 @@ export interface FileRoutesByFullPath {
   '/d/$id': typeof DIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
+  '/org/$slug': typeof OrgSlugRouteWithChildren
   '/u/$username': typeof UUsernameRoute
+  '/org/$slug/dashboard': typeof OrgSlugDashboardRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,6 +155,7 @@ export interface FileRoutesByTo {
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
+  '/organizations': typeof OrganizationsRoute
   '/people': typeof PeopleRoute
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
@@ -141,7 +163,9 @@ export interface FileRoutesByTo {
   '/d/$id': typeof DIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
+  '/org/$slug': typeof OrgSlugRouteWithChildren
   '/u/$username': typeof UUsernameRoute
+  '/org/$slug/dashboard': typeof OrgSlugDashboardRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -153,6 +177,7 @@ export interface FileRoutesById {
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
+  '/organizations': typeof OrganizationsRoute
   '/people': typeof PeopleRoute
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
@@ -160,7 +185,9 @@ export interface FileRoutesById {
   '/d/$id': typeof DIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
+  '/org/$slug': typeof OrgSlugRouteWithChildren
   '/u/$username': typeof UUsernameRoute
+  '/org/$slug/dashboard': typeof OrgSlugDashboardRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -173,6 +200,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/notifications'
     | '/onboarding'
+    | '/organizations'
     | '/people'
     | '/profile'
     | '/reels'
@@ -180,7 +208,9 @@ export interface FileRouteTypes {
     | '/d/$id'
     | '/g/$slug'
     | '/messages/$id'
+    | '/org/$slug'
     | '/u/$username'
+    | '/org/$slug/dashboard'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -191,6 +221,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/notifications'
     | '/onboarding'
+    | '/organizations'
     | '/people'
     | '/profile'
     | '/reels'
@@ -198,7 +229,9 @@ export interface FileRouteTypes {
     | '/d/$id'
     | '/g/$slug'
     | '/messages/$id'
+    | '/org/$slug'
     | '/u/$username'
+    | '/org/$slug/dashboard'
   id:
     | '__root__'
     | '/'
@@ -209,6 +242,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/notifications'
     | '/onboarding'
+    | '/organizations'
     | '/people'
     | '/profile'
     | '/reels'
@@ -216,7 +250,9 @@ export interface FileRouteTypes {
     | '/d/$id'
     | '/g/$slug'
     | '/messages/$id'
+    | '/org/$slug'
     | '/u/$username'
+    | '/org/$slug/dashboard'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -228,12 +264,14 @@ export interface RootRouteChildren {
   MessagesRoute: typeof MessagesRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
   OnboardingRoute: typeof OnboardingRoute
+  OrganizationsRoute: typeof OrganizationsRoute
   PeopleRoute: typeof PeopleRoute
   ProfileRoute: typeof ProfileRoute
   ReelsRoute: typeof ReelsRoute
   SavedRoute: typeof SavedRoute
   DIdRoute: typeof DIdRoute
   GSlugRoute: typeof GSlugRoute
+  OrgSlugRoute: typeof OrgSlugRouteWithChildren
   UUsernameRoute: typeof UUsernameRoute
 }
 
@@ -265,6 +303,13 @@ declare module '@tanstack/react-router' {
       path: '/people'
       fullPath: '/people'
       preLoaderRoute: typeof PeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizations': {
+      id: '/organizations'
+      path: '/organizations'
+      fullPath: '/organizations'
+      preLoaderRoute: typeof OrganizationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -330,6 +375,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/org/$slug': {
+      id: '/org/$slug'
+      path: '/org/$slug'
+      fullPath: '/org/$slug'
+      preLoaderRoute: typeof OrgSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/messages/$id': {
       id: '/messages/$id'
       path: '/$id'
@@ -351,6 +403,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/org/$slug/dashboard': {
+      id: '/org/$slug/dashboard'
+      path: '/dashboard'
+      fullPath: '/org/$slug/dashboard'
+      preLoaderRoute: typeof OrgSlugDashboardRouteImport
+      parentRoute: typeof OrgSlugRoute
+    }
   }
 }
 
@@ -366,6 +425,17 @@ const MessagesRouteWithChildren = MessagesRoute._addFileChildren(
   MessagesRouteChildren,
 )
 
+interface OrgSlugRouteChildren {
+  OrgSlugDashboardRoute: typeof OrgSlugDashboardRoute
+}
+
+const OrgSlugRouteChildren: OrgSlugRouteChildren = {
+  OrgSlugDashboardRoute: OrgSlugDashboardRoute,
+}
+
+const OrgSlugRouteWithChildren =
+  OrgSlugRoute._addFileChildren(OrgSlugRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdventAiRoute: AdventAiRoute,
@@ -375,14 +445,26 @@ const rootRouteChildren: RootRouteChildren = {
   MessagesRoute: MessagesRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
   OnboardingRoute: OnboardingRoute,
+  OrganizationsRoute: OrganizationsRoute,
   PeopleRoute: PeopleRoute,
   ProfileRoute: ProfileRoute,
   ReelsRoute: ReelsRoute,
   SavedRoute: SavedRoute,
   DIdRoute: DIdRoute,
   GSlugRoute: GSlugRoute,
+  OrgSlugRoute: OrgSlugRouteWithChildren,
   UUsernameRoute: UUsernameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
