@@ -24,7 +24,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as MessagesIdRouteImport } from './routes/messages.$id'
 import { Route as GSlugRouteImport } from './routes/g.$slug'
-import { Route as DSlugRouteImport } from './routes/d.$slug'
+import { Route as DIdRouteImport } from './routes/d.$id'
 
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
@@ -101,9 +101,9 @@ const GSlugRoute = GSlugRouteImport.update({
   path: '/g/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DSlugRoute = DSlugRouteImport.update({
-  id: '/d/$slug',
-  path: '/d/$slug',
+const DIdRoute = DIdRouteImport.update({
+  id: '/d/$id',
+  path: '/d/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -120,7 +120,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
   '/saved': typeof SavedRoute
-  '/d/$slug': typeof DSlugRoute
+  '/d/$id': typeof DIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
   '/u/$username': typeof UUsernameRoute
@@ -138,7 +138,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
   '/saved': typeof SavedRoute
-  '/d/$slug': typeof DSlugRoute
+  '/d/$id': typeof DIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
   '/u/$username': typeof UUsernameRoute
@@ -157,7 +157,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
   '/saved': typeof SavedRoute
-  '/d/$slug': typeof DSlugRoute
+  '/d/$id': typeof DIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
   '/u/$username': typeof UUsernameRoute
@@ -177,7 +177,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reels'
     | '/saved'
-    | '/d/$slug'
+    | '/d/$id'
     | '/g/$slug'
     | '/messages/$id'
     | '/u/$username'
@@ -195,7 +195,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reels'
     | '/saved'
-    | '/d/$slug'
+    | '/d/$id'
     | '/g/$slug'
     | '/messages/$id'
     | '/u/$username'
@@ -213,7 +213,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reels'
     | '/saved'
-    | '/d/$slug'
+    | '/d/$id'
     | '/g/$slug'
     | '/messages/$id'
     | '/u/$username'
@@ -232,7 +232,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   ReelsRoute: typeof ReelsRoute
   SavedRoute: typeof SavedRoute
-  DSlugRoute: typeof DSlugRoute
+  DIdRoute: typeof DIdRoute
   GSlugRoute: typeof GSlugRoute
   UUsernameRoute: typeof UUsernameRoute
 }
@@ -344,11 +344,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/d/$slug': {
-      id: '/d/$slug'
-      path: '/d/$slug'
-      fullPath: '/d/$slug'
-      preLoaderRoute: typeof DSlugRouteImport
+    '/d/$id': {
+      id: '/d/$id'
+      path: '/d/$id'
+      fullPath: '/d/$id'
+      preLoaderRoute: typeof DIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -379,7 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   ReelsRoute: ReelsRoute,
   SavedRoute: SavedRoute,
-  DSlugRoute: DSlugRoute,
+  DIdRoute: DIdRoute,
   GSlugRoute: GSlugRoute,
   UUsernameRoute: UUsernameRoute,
 }
