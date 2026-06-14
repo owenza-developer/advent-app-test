@@ -43,8 +43,6 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
               className={`grid h-9 w-9 place-items-center rounded-full hover:bg-accent ${isSabbath ? "text-amber-500" : ""}`}>
               <Sun className="h-5 w-5" />
             </button>
-              <Sun className="h-5 w-5" />
-            </button>
             <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sign out"><LogOut className="h-5 w-5" /></Button>
           </div>
         </div>
