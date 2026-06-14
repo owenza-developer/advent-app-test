@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Composer } from "@/components/Composer";
 import { PostCard, type FeedPost } from "@/components/PostCard";
 
-export const Route = createFileRoute("/d/$slug")({
+export const Route = createFileRoute("/d/$id")({
   head: ({ params }) => ({ meta: [{ title: `${params.slug} — Department` }] }),
   component: DeptPage,
 });
