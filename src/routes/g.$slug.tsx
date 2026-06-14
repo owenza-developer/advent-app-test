@@ -114,13 +114,39 @@ function GroupPage() {
           </div>
           {group.description && <p className="mt-1 text-sm text-muted-foreground">{group.description}</p>}
           <p className="mt-1 text-xs text-muted-foreground">{memberCount} member{memberCount === 1 ? "" : "s"}</p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             {!isMember && group.privacy === "public" && <Button onClick={join}>Join group</Button>}
             {!isMember && group.privacy === "private" && <Button disabled variant="outline">Invite only</Button>}
             {isMember && <Button variant="outline" onClick={openChat}><MessageSquare className="mr-1 h-4 w-4" /> Group chat</Button>}
+            {isMember && (myRole === "owner" || myRole === "admin" || group.members_can_invite) && (
+              <Button variant="outline" onClick={openInvite}><UserPlus className="mr-1 h-4 w-4" /> Invite</Button>
+            )}
+            {(myRole === "owner" || myRole === "admin") && (
+              <Button size="sm" variant="ghost" onClick={toggleInvitePerm}>
+                <SettingsIcon className="mr-1 h-4 w-4" />
+                {group.members_can_invite ? "Members can invite" : "Admins only"}
+              </Button>
+            )}
             <Link to="/groups"><Button variant="ghost">All groups</Button></Link>
           </div>
         </Card>
+
+        {inviteOpen && isMember && (
+          <Card className="space-y-2 p-3">
+            <Input value={inviteQ} onChange={(e) => setInviteQ(e.target.value)} placeholder="Search people by name" />
+            <div className="max-h-72 space-y-1 overflow-y-auto">
+              {people
+                .filter((p) => !inviteQ || p.display_name?.toLowerCase().includes(inviteQ.toLowerCase()) || p.username?.toLowerCase().includes(inviteQ.toLowerCase()))
+                .slice(0, 30)
+                .map((p) => (
+                  <div key={p.id} className="flex items-center justify-between rounded p-2 hover:bg-accent">
+                    <p className="text-sm">{p.display_name} <span className="text-xs text-muted-foreground">@{p.username}</span></p>
+                    <Button size="sm" onClick={() => invite(p.id)}>Invite</Button>
+                  </div>
+                ))}
+            </div>
+          </Card>
+        )}
 
         {canPost && me && <Composer userId={me} churchId={null} groupId={group.id} onPosted={() => loadPosts(group.id)} />}
 
