@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      call_sessions: {
+        Row: {
+          caller_id: string
+          conversation_id: string | null
+          ended_at: string | null
+          id: string
+          kind: string
+          room_url: string
+          started_at: string
+          status: string
+        }
+        Insert: {
+          caller_id: string
+          conversation_id?: string | null
+          ended_at?: string | null
+          id?: string
+          kind: string
+          room_url: string
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          caller_id?: string
+          conversation_id?: string | null
+          ended_at?: string | null
+          id?: string
+          kind?: string
+          room_url?: string
+          started_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_sessions_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       churches: {
         Row: {
           created_at: string
@@ -214,6 +255,44 @@ export type Database = {
         }
         Relationships: []
       }
+      group_invites: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          group_id: string
+          id: string
+          invitee_id: string
+          inviter_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          group_id: string
+          id?: string
+          invitee_id: string
+          inviter_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          group_id?: string
+          id?: string
+          invitee_id?: string
+          inviter_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_invites_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       group_members: {
         Row: {
           created_at: string
@@ -253,6 +332,7 @@ export type Database = {
           created_by: string
           description: string | null
           id: string
+          members_can_invite: boolean
           name: string
           privacy: Database["public"]["Enums"]["group_privacy"]
           slug: string
@@ -264,6 +344,7 @@ export type Database = {
           created_by: string
           description?: string | null
           id?: string
+          members_can_invite?: boolean
           name: string
           privacy?: Database["public"]["Enums"]["group_privacy"]
           slug: string
@@ -275,12 +356,54 @@ export type Database = {
           created_by?: string
           description?: string | null
           id?: string
+          members_can_invite?: boolean
           name?: string
           privacy?: Database["public"]["Enums"]["group_privacy"]
           slug?: string
           updated_at?: string
         }
         Relationships: []
+      }
+      join_requests: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          message: string | null
+          org_id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          message?: string | null
+          org_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          message?: string | null
+          org_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "join_requests_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       messages: {
         Row: {
@@ -313,6 +436,249 @@ export type Database = {
             columns: ["conversation_id"]
             isOneToOne: false
             referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          data: Json | null
+          entity_id: string | null
+          id: string
+          kind: string
+          read_at: string | null
+          user_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          data?: Json | null
+          entity_id?: string | null
+          id?: string
+          kind: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          data?: Json | null
+          entity_id?: string | null
+          id?: string
+          kind?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      org_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          ends_at: string | null
+          id: string
+          location: string | null
+          org_id: string
+          starts_at: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          org_id: string
+          starts_at: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          org_id?: string
+          starts_at?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_events_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_members: {
+        Row: {
+          id: string
+          joined_at: string
+          org_id: string
+          role: Database["public"]["Enums"]["org_role_enum"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          joined_at?: string
+          org_id: string
+          role?: Database["public"]["Enums"]["org_role_enum"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          joined_at?: string
+          org_id?: string
+          role?: Database["public"]["Enums"]["org_role_enum"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_subscriptions: {
+        Row: {
+          created_at: string
+          current_period_end: string | null
+          id: string
+          mpesa_till: string | null
+          org_id: string
+          plan_code: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          current_period_end?: string | null
+          id?: string
+          mpesa_till?: string | null
+          org_id: string
+          plan_code?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          current_period_end?: string | null
+          id?: string
+          mpesa_till?: string | null
+          org_id?: string
+          plan_code?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_subscriptions_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_subscriptions_plan_code_fkey"
+            columns: ["plan_code"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          avatar_url: string | null
+          cover_url: string | null
+          created_at: string
+          description: string | null
+          id: string
+          kind: Database["public"]["Enums"]["org_kind"]
+          name: string
+          owner_id: string | null
+          privacy: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["org_kind"]
+          name: string
+          owner_id?: string | null
+          privacy?: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["org_kind"]
+          name?: string
+          owner_id?: string | null
+          privacy?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          external_ref: string | null
+          id: string
+          org_id: string | null
+          provider: string
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          external_ref?: string | null
+          id?: string
+          org_id?: string | null
+          provider?: string
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          external_ref?: string | null
+          id?: string
+          org_id?: string | null
+          provider?: string
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -385,7 +751,9 @@ export type Database = {
           group_id: string | null
           id: string
           image_url: string | null
+          is_announcement: boolean
           is_reel: boolean
+          org_id: string | null
           scope: Database["public"]["Enums"]["post_scope"]
           updated_at: string
           video_url: string | null
@@ -399,7 +767,9 @@ export type Database = {
           group_id?: string | null
           id?: string
           image_url?: string | null
+          is_announcement?: boolean
           is_reel?: boolean
+          org_id?: string | null
           scope?: Database["public"]["Enums"]["post_scope"]
           updated_at?: string
           video_url?: string | null
@@ -413,7 +783,9 @@ export type Database = {
           group_id?: string | null
           id?: string
           image_url?: string | null
+          is_announcement?: boolean
           is_reel?: boolean
+          org_id?: string | null
           scope?: Database["public"]["Enums"]["post_scope"]
           updated_at?: string
           video_url?: string | null
@@ -438,6 +810,13 @@ export type Database = {
             columns: ["group_id"]
             isOneToOne: false
             referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -535,6 +914,7 @@ export type Database = {
       }
       stories: {
         Row: {
+          audio_url: string | null
           author_id: string
           caption: string | null
           created_at: string
@@ -544,6 +924,7 @@ export type Database = {
           media_url: string
         }
         Insert: {
+          audio_url?: string | null
           author_id: string
           caption?: string | null
           created_at?: string
@@ -553,6 +934,7 @@ export type Database = {
           media_url: string
         }
         Update: {
+          audio_url?: string | null
           author_id?: string
           caption?: string | null
           created_at?: string
@@ -560,6 +942,30 @@ export type Database = {
           id?: string
           media_kind?: string
           media_url?: string
+        }
+        Relationships: []
+      }
+      subscription_plans: {
+        Row: {
+          code: string
+          currency: string
+          features: Json
+          name: string
+          price_cents: number
+        }
+        Insert: {
+          code: string
+          currency?: string
+          features?: Json
+          name: string
+          price_cents?: number
+        }
+        Update: {
+          code?: string
+          currency?: string
+          features?: Json
+          name?: string
+          price_cents?: number
         }
         Relationships: []
       }
@@ -653,6 +1059,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_group_invite: { Args: { _invite: string }; Returns: string }
+      approve_join_request: { Args: { _req: string }; Returns: undefined }
       create_group: {
         Args: {
           _description: string
@@ -662,7 +1070,19 @@ export type Database = {
         }
         Returns: string
       }
+      create_organization: {
+        Args: {
+          _description: string
+          _kind: string
+          _name: string
+          _privacy: string
+          _slug: string
+        }
+        Returns: string
+      }
+      decline_group_invite: { Args: { _invite: string }; Returns: undefined }
       email_for_username: { Args: { _username: string }; Returns: string }
+      group_role: { Args: { _group: string; _user: string }; Returns: string }
       is_conv_member: {
         Args: { _conv: string; _user: string }
         Returns: boolean
@@ -672,11 +1092,26 @@ export type Database = {
         Returns: boolean
       }
       join_group: { Args: { _group: string }; Returns: undefined }
+      org_user_role: {
+        Args: { _org: string; _user: string }
+        Returns: Database["public"]["Enums"]["org_role_enum"]
+      }
+      set_group_role: {
+        Args: { _group: string; _role: string; _user: string }
+        Returns: undefined
+      }
       start_dm: { Args: { _other: string }; Returns: string }
       username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
       group_privacy: "public" | "private"
+      org_kind:
+        | "church"
+        | "department"
+        | "district"
+        | "conference"
+        | "organization"
+      org_role_enum: "admin" | "moderator" | "member"
       post_scope: "public" | "church" | "department"
     }
     CompositeTypes: {
@@ -806,6 +1241,14 @@ export const Constants = {
   public: {
     Enums: {
       group_privacy: ["public", "private"],
+      org_kind: [
+        "church",
+        "department",
+        "district",
+        "conference",
+        "organization",
+      ],
+      org_role_enum: ["admin", "moderator", "member"],
       post_scope: ["public", "church", "department"],
     },
   },
