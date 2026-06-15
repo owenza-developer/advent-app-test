@@ -96,8 +96,10 @@ function GroupPage() {
 
   async function openChat() {
     if (!group) return;
-    const { data } = await supabase.from("conversations").select("id").eq("group_id", group.id).maybeSingle();
-    if (data) navigate({ to: "/messages/$id", params: { id: data.id } });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.rpc as any)("open_group_chat", { _group: group.id });
+    if (error) return toast.error(error.message);
+    navigate({ to: "/messages/$id", params: { id: String(data) } });
   }
 
   if (!group) return <AppLayout><div className="p-6 text-center text-sm text-muted-foreground">Loading group…</div></AppLayout>;
@@ -117,7 +119,7 @@ function GroupPage() {
           <div className="mt-3 flex flex-wrap gap-2">
             {!isMember && group.privacy === "public" && <Button onClick={join}>Join group</Button>}
             {!isMember && group.privacy === "private" && <Button disabled variant="outline">Invite only</Button>}
-            {isMember && <Button variant="outline" onClick={openChat}><MessageSquare className="mr-1 h-4 w-4" /> Group chat</Button>}
+            {(isMember || group.privacy === "public") && <Button variant="outline" onClick={openChat}><MessageSquare className="mr-1 h-4 w-4" /> Group chat</Button>}
             {isMember && (myRole === "owner" || myRole === "admin" || group.members_can_invite) && (
               <Button variant="outline" onClick={openInvite}><UserPlus className="mr-1 h-4 w-4" /> Invite</Button>
             )}
