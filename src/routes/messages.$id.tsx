@@ -5,6 +5,7 @@ import { AppLayout } from "@/components/AppLayout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Send } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/messages/$id")({
   head: () => ({ meta: [{ title: "Chat — AdventNet" }] }),
@@ -71,7 +72,7 @@ function ChatThread() {
     setText("");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (supabase.from("messages") as any).insert({ conversation_id: id, sender_id: me, body });
-    if (error) console.error(error);
+    if (error) toast.error(error.message);
   }
 
   return (
