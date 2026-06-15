@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
@@ -30,7 +30,7 @@ function ProfilePage() {
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [membership, setMembership] = useState<Membership | null>(null);
-  const [depts, setDepts] = useState<string[]>([]);
+  const [depts, setDepts] = useState<Array<{ id: string; name: string }>>([]);
   const [counts, setCounts] = useState({ posts: 0, followers: 0, following: 0 });
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -49,8 +49,8 @@ function ProfilePage() {
         .select("conference:conferences(name), station:stations(name), district:districts(name), church:churches(name)")
         .eq("user_id", data.user.id).maybeSingle();
       setMembership(m as never);
-      const { data: ud } = await supabase.from("user_departments").select("departments(name)").eq("user_id", data.user.id);
-      setDepts((ud ?? []).map((r) => (r.departments as unknown as { name: string }).name));
+      const { data: ud } = await supabase.from("user_departments").select("departments(id, name)").eq("user_id", data.user.id);
+      setDepts((ud ?? []).map((r) => r.departments as unknown as { id: string; name: string }).filter(Boolean));
 
       const [postsRes, followersRes, followingRes] = await Promise.all([
         supabase.from("posts").select("id", { count: "exact", head: true }).eq("author_id", data.user.id),
@@ -152,7 +152,11 @@ function ProfilePage() {
             <p className="text-sm text-muted-foreground">You haven't joined any departments yet.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
-              {depts.map((d) => <span key={d} className="rounded-full bg-accent px-3 py-1 text-xs">{d}</span>)}
+              {depts.map((d) => (
+                <Link key={d.id} to="/d/$id" params={{ id: d.id }} className="rounded-full bg-accent px-3 py-1 text-xs hover:bg-primary/10">
+                  {d.name}
+                </Link>
+              ))}
             </div>
           )}
         </Card>
