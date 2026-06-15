@@ -55,7 +55,7 @@ function DeptPage() {
           <p className="text-xs text-muted-foreground">Department feed</p>
           <Link to="/departments" className="mt-1 inline-block text-xs text-primary">All departments</Link>
         </Card>
-        {me && <Composer userId={me} churchId={null} onPosted={() => loadPosts(dept.id)} />}
+        {me && <Composer userId={me} churchId={null} initialScope="department" initialDepartmentId={dept.id} onPosted={() => loadPosts(dept.id)} />}
         {posts.length === 0 && (
           <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">No posts yet in this department.</div>
         )}

@@ -605,8 +605,11 @@ export type Database = {
           description: string | null
           id: string
           kind: Database["public"]["Enums"]["org_kind"]
+          legacy_id: string | null
+          legacy_table: string | null
           name: string
           owner_id: string | null
+          parent_id: string | null
           privacy: string
           slug: string
           updated_at: string
@@ -618,8 +621,11 @@ export type Database = {
           description?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["org_kind"]
+          legacy_id?: string | null
+          legacy_table?: string | null
           name: string
           owner_id?: string | null
+          parent_id?: string | null
           privacy?: string
           slug: string
           updated_at?: string
@@ -631,13 +637,24 @@ export type Database = {
           description?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["org_kind"]
+          legacy_id?: string | null
+          legacy_table?: string | null
           name?: string
           owner_id?: string | null
+          parent_id?: string | null
           privacy?: string
           slug?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "organizations_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payments: {
         Row: {
@@ -920,8 +937,10 @@ export type Database = {
           created_at: string
           expires_at: string
           id: string
+          media_items: Json
           media_kind: string
           media_url: string
+          source_post_id: string | null
         }
         Insert: {
           audio_url?: string | null
@@ -930,8 +949,10 @@ export type Database = {
           created_at?: string
           expires_at?: string
           id?: string
+          media_items?: Json
           media_kind?: string
           media_url: string
+          source_post_id?: string | null
         }
         Update: {
           audio_url?: string | null
@@ -940,10 +961,20 @@ export type Database = {
           created_at?: string
           expires_at?: string
           id?: string
+          media_items?: Json
           media_kind?: string
           media_url?: string
+          source_post_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "stories_source_post_id_fkey"
+            columns: ["source_post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subscription_plans: {
         Row: {
@@ -1082,6 +1113,7 @@ export type Database = {
       }
       decline_group_invite: { Args: { _invite: string }; Returns: undefined }
       email_for_username: { Args: { _username: string }; Returns: string }
+      ensure_group_conversation: { Args: { _group: string }; Returns: string }
       group_role: { Args: { _group: string; _user: string }; Returns: string }
       is_conv_member: {
         Args: { _conv: string; _user: string }
@@ -1092,6 +1124,7 @@ export type Database = {
         Returns: boolean
       }
       join_group: { Args: { _group: string }; Returns: undefined }
+      open_group_chat: { Args: { _group: string }; Returns: string }
       org_user_role: {
         Args: { _org: string; _user: string }
         Returns: Database["public"]["Enums"]["org_role_enum"]
@@ -1111,8 +1144,10 @@ export type Database = {
         | "district"
         | "conference"
         | "organization"
+        | "general_conference"
+        | "union_conference"
       org_role_enum: "admin" | "moderator" | "member"
-      post_scope: "public" | "church" | "department"
+      post_scope: "public" | "church" | "department" | "group"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1247,9 +1282,11 @@ export const Constants = {
         "district",
         "conference",
         "organization",
+        "general_conference",
+        "union_conference",
       ],
       org_role_enum: ["admin", "moderator", "member"],
-      post_scope: ["public", "church", "department"],
+      post_scope: ["public", "church", "department", "group"],
     },
   },
 } as const
