@@ -10,15 +10,15 @@ import { ImagePlus, Video, X, Film } from "lucide-react";
 type Scope = "public" | "church" | "department";
 type Dept = { id: string; name: string };
 
-export function Composer({ userId, churchId, onPosted, reelMode = false, groupId = null }: {
-  userId: string; churchId: string | null; onPosted: () => void; reelMode?: boolean; groupId?: string | null;
+export function Composer({ userId, churchId, onPosted, reelMode = false, groupId = null, initialScope, initialDepartmentId = null }: {
+  userId: string; churchId: string | null; onPosted: () => void; reelMode?: boolean; groupId?: string | null; initialScope?: Scope; initialDepartmentId?: string | null;
 }) {
   const [content, setContent] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [fileKind, setFileKind] = useState<"image" | "video" | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [scope, setScope] = useState<Scope>(groupId ? "public" : "public");
-  const [departmentId, setDepartmentId] = useState<string | null>(null);
+  const [scope, setScope] = useState<Scope>(groupId ? "public" : (initialScope ?? "public"));
+  const [departmentId, setDepartmentId] = useState<string | null>(initialDepartmentId);
   const [departments, setDepartments] = useState<Dept[]>([]);
   const [isReel, setIsReel] = useState(reelMode);
   const [busy, setBusy] = useState(false);
@@ -28,9 +28,9 @@ export function Composer({ userId, churchId, onPosted, reelMode = false, groupId
       .then(({ data }) => {
         const list = (data ?? []).map((r) => r.departments as unknown as Dept).filter(Boolean);
         setDepartments(list);
-        if (list[0]) setDepartmentId(list[0].id);
+        if (!initialDepartmentId && list[0]) setDepartmentId(list[0].id);
       });
-  }, [userId]);
+  }, [userId, initialDepartmentId]);
 
   function onFile(f: File | null, kind: "image" | "video" | null) {
     setFile(f); setFileKind(kind);
