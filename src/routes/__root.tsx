@@ -78,14 +78,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Advent app" },
+      { name: "description", content: "AdventNet is a faith-centered social platform designed to connect members of the Seventh-day Adventist community worldwide. Users can discover churches, confere" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Advent app" },
+      { property: "og:description", content: "AdventNet is a faith-centered social platform designed to connect members of the Seventh-day Adventist community worldwide. Users can discover churches, confere" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Advent app" },
+      { name: "twitter:description", content: "AdventNet is a faith-centered social platform designed to connect members of the Seventh-day Adventist community worldwide. Users can discover churches, confere" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/fb1a9832-2b3f-4540-a4b8-79905c4bd839" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/fb1a9832-2b3f-4540-a4b8-79905c4bd839" },
     ],
     links: [
       {
