@@ -13,6 +13,7 @@ export const Route = createFileRoute("/messages/$id")({
 });
 
 type Msg = { id: string; sender_id: string; body: string | null; created_at: string };
+type Sender = { display_name: string; avatar_url: string | null };
 
 function ChatThread() {
   const { id } = Route.useParams();
@@ -20,8 +21,9 @@ function ChatThread() {
   const [me, setMe] = useState<string | null>(null);
   const [title, setTitle] = useState("Chat");
   const [messages, setMessages] = useState<Msg[]>([]);
-  const [senders, setSenders] = useState<Map<string, { display_name: string; avatar_url: string | null }>>(new Map());
+  const [senders, setSenders] = useState<Map<string, Sender>>(new Map());
   const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,9 +45,11 @@ function ChatThread() {
 
       await loadMessages();
 
-      const ch = supabase.channel(`msg-${id}`)
+      const ch = supabase.channel(`msg-${id}-${crypto.randomUUID()}`)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${id}` }, (payload) => {
-          setMessages((prev) => [...prev, payload.new as Msg]);
+          const msg = payload.new as Msg;
+          setMessages((prev) => prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]);
+          void hydrateSenders([msg.sender_id]);
         })
         .subscribe();
       return () => { supabase.removeChannel(ch); };
@@ -59,20 +63,33 @@ function ChatThread() {
     const { data } = await supabase.from("messages").select("id, sender_id, body, created_at").eq("conversation_id", id).order("created_at", { ascending: true }).limit(200);
     const list = (data ?? []) as Msg[];
     setMessages(list);
-    const ids = Array.from(new Set(list.map((m) => m.sender_id)));
+    await hydrateSenders(list.map((m) => m.sender_id));
+  }
+
+  async function hydrateSenders(senderIds: string[]) {
+    const ids = Array.from(new Set(senderIds)).filter(Boolean);
     if (ids.length) {
       const { data: profs } = await supabase.from("profiles").select("id, display_name, avatar_url").in("id", ids);
-      setSenders(new Map((profs ?? []).map((p) => [p.id, { display_name: p.display_name, avatar_url: p.avatar_url }])));
+      setSenders((current) => {
+        const next = new Map(current);
+        (profs ?? []).forEach((p) => next.set(p.id, { display_name: p.display_name, avatar_url: p.avatar_url }));
+        return next;
+      });
     }
   }
 
   async function send() {
-    if (!text.trim() || !me) return;
+    if (!text.trim() || !me || sending) return;
     const body = text.trim();
     setText("");
+    setSending(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase.from("messages") as any).insert({ conversation_id: id, sender_id: me, body });
-    if (error) toast.error(error.message);
+    const { error } = await (supabase.rpc as any)("send_message", { _conversation: id, _body: body, _attachment_url: null });
+    setSending(false);
+    if (error) {
+      setText(body);
+      toast.error(error.message);
+    }
   }
 
   return (
@@ -104,7 +121,7 @@ function ChatThread() {
         </div>
         <div className="flex items-center gap-2 border-t bg-card p-2">
           <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message…" onKeyDown={(e) => { if (e.key === "Enter") send(); }} />
-          <Button size="icon" onClick={send}><Send className="h-4 w-4" /></Button>
+          <Button size="icon" onClick={send} disabled={sending || !text.trim()}><Send className="h-4 w-4" /></Button>
         </div>
       </div>
     </AppLayout>

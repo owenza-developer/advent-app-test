@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
@@ -20,10 +20,12 @@ type Thread = {
 
 function MessagesIndex() {
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [me, setMe] = useState<string | null>(null);
   const [threads, setThreads] = useState<Thread[]>([]);
 
   useEffect(() => {
+    if (pathname !== "/messages") return;
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) { navigate({ to: "/auth" }); return; }
@@ -55,7 +57,9 @@ function MessagesIndex() {
       }
       setThreads(list);
     })();
-  }, [navigate]);
+  }, [navigate, pathname]);
+
+  if (pathname !== "/messages") return <Outlet />;
 
   if (!me) return <AppLayout><p className="text-sm text-muted-foreground">Loading…</p></AppLayout>;
 

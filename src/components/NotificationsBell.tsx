@@ -20,7 +20,7 @@ export function NotificationsBell() {
         .is("read_at", null);
       setCount(c ?? 0);
       channel = supabase
-        .channel(`notif-${userId}`)
+        .channel(`notif-${userId}-${crypto.randomUUID()}`)
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },

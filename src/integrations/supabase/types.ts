@@ -1129,6 +1129,10 @@ export type Database = {
         Args: { _org: string; _user: string }
         Returns: Database["public"]["Enums"]["org_role_enum"]
       }
+      send_message: {
+        Args: { _attachment_url?: string; _body: string; _conversation: string }
+        Returns: string
+      }
       set_group_role: {
         Args: { _group: string; _role: string; _user: string }
         Returns: undefined
