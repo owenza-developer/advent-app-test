@@ -27,6 +27,7 @@ function MessagesIndex() {
   if (pathname !== "/messages") return <Outlet />;
 
   useEffect(() => {
+    if (pathname !== "/messages") return;
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) { navigate({ to: "/auth" }); return; }
@@ -58,7 +59,9 @@ function MessagesIndex() {
       }
       setThreads(list);
     })();
-  }, [navigate]);
+  }, [navigate, pathname]);
+
+  if (pathname !== "/messages") return <Outlet />;
 
   if (!me) return <AppLayout><p className="text-sm text-muted-foreground">Loading…</p></AppLayout>;
 
