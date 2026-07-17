@@ -45,7 +45,7 @@ function ChatThread() {
 
       await loadMessages();
 
-      const ch = supabase.channel(`msg-${id}`)
+      const ch = supabase.channel(`msg-${id}-${crypto.randomUUID()}`)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${id}` }, (payload) => {
           const msg = payload.new as Msg;
           setMessages((prev) => prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]);
