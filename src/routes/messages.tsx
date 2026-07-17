@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
@@ -20,8 +20,11 @@ type Thread = {
 
 function MessagesIndex() {
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [me, setMe] = useState<string | null>(null);
   const [threads, setThreads] = useState<Thread[]>([]);
+
+  if (pathname !== "/messages") return <Outlet />;
 
   useEffect(() => {
     (async () => {
