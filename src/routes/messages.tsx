@@ -24,8 +24,6 @@ function MessagesIndex() {
   const [me, setMe] = useState<string | null>(null);
   const [threads, setThreads] = useState<Thread[]>([]);
 
-  if (pathname !== "/messages") return <Outlet />;
-
   useEffect(() => {
     if (pathname !== "/messages") return;
     (async () => {
