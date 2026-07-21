@@ -25,7 +25,7 @@ function AdventAIPage() {
   const navigate = useNavigate();
   const chat = useServerFn(chatWithAdventAI);
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", content: "Peace be with you! I'm Advent AI. Ask me anything about the Bible, the 28 Fundamentals, Ellen White's writings, Sabbath, health, or your walk with Jesus. 🙏" },
+    { role: "assistant", content: "Hey! 👋 What's on your mind today?" },
   ]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
