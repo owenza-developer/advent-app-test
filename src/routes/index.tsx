@@ -79,27 +79,44 @@ function Index() {
   if (!userId) return <div className="grid min-h-screen place-items-center text-muted-foreground">Loading…</div>;
 
   return (
-    <AppLayout>
-      <div className="space-y-3">
-        {!onboarded && (
-          <Link to="/onboarding" className="block rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm hover:bg-primary/10">
-            <span className="font-medium text-primary">Finish setting up your profile</span>
-            <span className="block text-xs text-muted-foreground">Pick your conference, church and departments so we can connect you to the right community.</span>
-          </Link>
-        )}
+    <AppLayout fullBleed>
+      <div className="mx-auto max-w-2xl">
+        <div className="space-y-3 px-0 pt-3 sm:px-4">
+          {!onboarded && (
+            <Link
+              to="/onboarding"
+              className="mx-3 block rounded-2xl border border-primary/30 bg-primary/5 p-3 text-sm hover:bg-primary/10 sm:mx-0"
+            >
+              <span className="font-semibold text-primary">Finish setting up your profile</span>
+              <span className="block text-xs text-muted-foreground">
+                Pick your conference, church and departments so we can connect you to the right community.
+              </span>
+            </Link>
+          )}
 
-        <StoryRail userId={userId} />
+          <StoryRail userId={userId} />
 
-        <Composer userId={userId} churchId={churchId} onPosted={loadPosts} />
-
-        {loading && <p className="text-center text-sm text-muted-foreground">Loading feed…</p>}
-        {!loading && posts.length === 0 && (
-          <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-            No posts yet. Be the first to share an encouragement!
+          <div className="px-3 sm:px-0">
+            <Composer userId={userId} churchId={churchId} onPosted={loadPosts} />
           </div>
-        )}
-        {posts.map((p) => <PostCard key={p.id} post={p} currentUserId={userId} />)}
+
+          {loading && <p className="py-6 text-center text-sm text-muted-foreground">Loading feed…</p>}
+          {!loading && posts.length === 0 && (
+            <div className="mx-3 rounded-2xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground sm:mx-0">
+              No posts yet. Be the first to share an encouragement!
+            </div>
+          )}
+
+          <div className="space-y-3 pb-6">
+            {posts.map((p) => (
+              <div key={p.id} className="sm:rounded-2xl sm:border sm:bg-card sm:shadow-sm [&>*]:sm:border-0">
+                <PostCard post={p} currentUserId={userId} />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </AppLayout>
   );
 }
+
