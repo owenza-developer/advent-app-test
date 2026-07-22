@@ -60,9 +60,6 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>Explore</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => navigate({ to: "/advent-ai" })}>
-                  <Sparkles className="mr-2 h-4 w-4" /> Advent AI
-                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate({ to: "/saved" })}>
                   <Bookmark className="mr-2 h-4 w-4" /> Saved
                 </DropdownMenuItem>
@@ -93,6 +90,17 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
       </header>
 
       <main className={fullBleed ? "" : "mx-auto max-w-2xl px-0 py-3 sm:px-4"}>{children}</main>
+
+      {path !== "/advent-ai" && (
+        <Link
+          to="/advent-ai"
+          aria-label="Advent AI"
+          className="fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 hover:scale-105 transition-transform"
+          style={{ bottom: `calc(5rem + env(safe-area-inset-bottom))` }}
+        >
+          <Sparkles className="h-6 w-6" />
+        </Link>
+      )}
 
       <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-border/60 bg-card/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-2xl items-center justify-around">

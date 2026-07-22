@@ -48,7 +48,6 @@ function Index() {
       .from("posts")
       .select("id, author_id, content, image_url, video_url, is_reel, scope, created_at")
       .is("group_id", null)
-      .eq("is_reel", false)
       .order("created_at", { ascending: false })
       .limit(50);
     const list = (raw ?? []) as Omit<FeedPost, "profile">[];
