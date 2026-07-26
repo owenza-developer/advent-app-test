@@ -18,6 +18,8 @@ export const Route = createFileRoute("/")({
 
 type ProfileLite = { id: string; display_name: string; username: string; avatar_url: string | null };
 
+type FeedFilter = "all" | "posts" | "reels";
+
 function Index() {
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
@@ -25,6 +27,7 @@ function Index() {
   const [onboarded, setOnboarded] = useState<boolean>(true);
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<FeedFilter>("all");
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -99,20 +102,55 @@ function Index() {
             <Composer userId={userId} churchId={churchId} onPosted={loadPosts} />
           </div>
 
-          {loading && <p className="py-6 text-center text-sm text-muted-foreground">Loading feed…</p>}
-          {!loading && posts.length === 0 && (
-            <div className="mx-3 rounded-2xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground sm:mx-0">
-              No posts yet. Be the first to share an encouragement!
-            </div>
-          )}
-
-          <div className="space-y-3 pb-6">
-            {posts.map((p) => (
-              <div key={p.id} className="sm:rounded-2xl sm:border sm:bg-card sm:shadow-sm [&>*]:sm:border-0">
-                <PostCard post={p} currentUserId={userId} />
-              </div>
-            ))}
+          <div className="sticky top-14 z-20 -mx-0 flex gap-1 border-b bg-background/95 px-3 py-2 backdrop-blur sm:top-14 sm:mx-0 sm:rounded-full sm:border sm:bg-card sm:px-1 sm:py-1">
+            {([
+              { id: "all", label: "All" },
+              { id: "posts", label: "Posts" },
+              { id: "reels", label: "Reels" },
+            ] as const).map((t) => {
+              const active = filter === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => setFilter(t.id)}
+                  className={`flex-1 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
           </div>
+
+          {loading && <p className="py-6 text-center text-sm text-muted-foreground">Loading feed…</p>}
+          {!loading && (() => {
+            const filtered = posts.filter((p) =>
+              filter === "all" ? true : filter === "reels" ? p.is_reel : !p.is_reel,
+            );
+            if (filtered.length === 0) {
+              return (
+                <div className="mx-3 rounded-2xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground sm:mx-0">
+                  {filter === "reels"
+                    ? "No reels yet. Post a short video to start the reel feed!"
+                    : filter === "posts"
+                    ? "No posts yet. Share something with your community!"
+                    : "No posts yet. Be the first to share an encouragement!"}
+                </div>
+              );
+            }
+            return (
+              <div className="space-y-3 pb-6">
+                {filtered.map((p) => (
+                  <div key={p.id} className="sm:rounded-2xl sm:border sm:bg-card sm:shadow-sm [&>*]:sm:border-0">
+                    <PostCard post={p} currentUserId={userId} />
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </div>
       </div>
     </AppLayout>
