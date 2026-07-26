@@ -7,7 +7,9 @@ import { AppLayout } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { chatWithAdventAI } from "@/lib/ai.functions";
+import { useGeolocation } from "@/lib/useGeolocation";
 import { toast } from "sonner";
+import { MapPin } from "lucide-react";
 
 export const Route = createFileRoute("/advent-ai")({
   head: () => ({
@@ -24,6 +26,7 @@ type Msg = { role: "user" | "assistant"; content: string };
 function AdventAIPage() {
   const navigate = useNavigate();
   const chat = useServerFn(chatWithAdventAI);
+  const { coords, status: geoStatus } = useGeolocation();
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", content: "Hey! 👋 What's on your mind today?" },
   ]);
@@ -49,7 +52,7 @@ function AdventAIPage() {
     setInput("");
     setBusy(true);
     try {
-      const { reply } = await chat({ data: { messages: next } });
+      const { reply } = await chat({ data: { messages: next, location: coords ?? undefined } });
       setMessages([...next, { role: "assistant", content: reply || "(no response)" }]);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to reach Advent AI");
@@ -73,9 +76,18 @@ function AdventAIPage() {
           <div className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary">
             <Sparkles className="h-5 w-5" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <h1 className="text-sm font-semibold">Advent AI</h1>
-            <p className="text-xs text-muted-foreground">Your SDA study companion</p>
+            <p className="truncate text-xs text-muted-foreground">Your SDA study companion</p>
+          </div>
+          <div
+            className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium ${
+              geoStatus === "granted" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+            }`}
+            title={geoStatus === "granted" ? "Location shared with AI" : geoStatus === "denied" ? "Location blocked" : "Location off"}
+          >
+            <MapPin className="h-3 w-3" />
+            {geoStatus === "granted" ? "Live" : geoStatus === "loading" ? "…" : "Off"}
           </div>
         </div>
 
