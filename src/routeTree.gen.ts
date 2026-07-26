@@ -27,6 +27,7 @@ import { Route as OrgSlugRouteImport } from './routes/org.$slug'
 import { Route as MessagesIdRouteImport } from './routes/messages.$id'
 import { Route as GSlugRouteImport } from './routes/g.$slug'
 import { Route as DIdRouteImport } from './routes/d.$id'
+import { Route as CallRoomRouteImport } from './routes/call.$room'
 import { Route as OrgSlugDashboardRouteImport } from './routes/org.$slug.dashboard'
 
 const SavedRoute = SavedRouteImport.update({
@@ -119,6 +120,11 @@ const DIdRoute = DIdRouteImport.update({
   path: '/d/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CallRoomRoute = CallRoomRouteImport.update({
+  id: '/call/$room',
+  path: '/call/$room',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrgSlugDashboardRoute = OrgSlugDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
   '/saved': typeof SavedRoute
+  '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
   '/saved': typeof SavedRoute
+  '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
   '/saved': typeof SavedRoute
+  '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reels'
     | '/saved'
+    | '/call/$room'
     | '/d/$id'
     | '/g/$slug'
     | '/messages/$id'
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reels'
     | '/saved'
+    | '/call/$room'
     | '/d/$id'
     | '/g/$slug'
     | '/messages/$id'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reels'
     | '/saved'
+    | '/call/$room'
     | '/d/$id'
     | '/g/$slug'
     | '/messages/$id'
@@ -269,6 +281,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   ReelsRoute: typeof ReelsRoute
   SavedRoute: typeof SavedRoute
+  CallRoomRoute: typeof CallRoomRoute
   DIdRoute: typeof DIdRoute
   GSlugRoute: typeof GSlugRoute
   OrgSlugRoute: typeof OrgSlugRouteWithChildren
@@ -403,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/call/$room': {
+      id: '/call/$room'
+      path: '/call/$room'
+      fullPath: '/call/$room'
+      preLoaderRoute: typeof CallRoomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/org/$slug/dashboard': {
       id: '/org/$slug/dashboard'
       path: '/dashboard'
@@ -450,6 +470,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   ReelsRoute: ReelsRoute,
   SavedRoute: SavedRoute,
+  CallRoomRoute: CallRoomRoute,
   DIdRoute: DIdRoute,
   GSlugRoute: GSlugRoute,
   OrgSlugRoute: OrgSlugRouteWithChildren,
@@ -458,13 +479,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
