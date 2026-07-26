@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Send } from "lucide-react";
+import { ArrowLeft, Send, Phone, Video } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/messages/$id")({
@@ -97,7 +97,21 @@ function ChatThread() {
       <div className="flex h-[calc(100vh-7.5rem)] flex-col bg-background">
         <div className="flex items-center gap-2 border-b bg-card px-3 py-2">
           <Link to="/messages" className="grid h-8 w-8 place-items-center rounded-full hover:bg-accent"><ArrowLeft className="h-4 w-4" /></Link>
-          <p className="font-semibold">{title}</p>
+          <p className="flex-1 truncate font-semibold">{title}</p>
+          <button
+            aria-label="Voice call"
+            onClick={() => navigate({ to: "/call/$room", params: { room: `an-${id}` } })}
+            className="grid h-9 w-9 place-items-center rounded-full text-primary hover:bg-accent"
+          >
+            <Phone className="h-4 w-4" />
+          </button>
+          <button
+            aria-label="Video call"
+            onClick={() => navigate({ to: "/call/$room", params: { room: `an-${id}` } })}
+            className="grid h-9 w-9 place-items-center rounded-full text-primary hover:bg-accent"
+          >
+            <Video className="h-4 w-4" />
+          </button>
         </div>
         <div className="flex-1 overflow-y-auto p-3">
           {messages.map((m) => {
