@@ -1,11 +1,13 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  Home, LogOut, User as UserIcon, Sun, Sparkles, Film, Bookmark, MessageSquare,
-  Users as UsersIcon, Building2, MoreHorizontal, Search,
+  Home, LogOut, User as UserIcon, Sun, Moon, MonitorSmartphone, Sparkles, Film,
+  Bookmark, MessageSquare, Users as UsersIcon, Building2, MoreHorizontal, Search,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSabbath } from "@/lib/useSabbath";
+import { useTheme } from "@/lib/useTheme";
+import { usePresence } from "@/lib/usePresence";
 import { NotificationsBell } from "@/components/NotificationsBell";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
@@ -15,7 +17,16 @@ import {
 export function AppLayout({ children, fullBleed = false }: { children: ReactNode; fullBleed?: boolean }) {
   const navigate = useNavigate();
   const { isSabbath, toggle } = useSabbath();
+  const { mode, cycle } = useTheme();
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const [uid, setUid] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setUid(data.user?.id ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setUid(s?.user?.id ?? null));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+  usePresence(uid);
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -30,15 +41,17 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
     { to: "/profile", icon: UserIcon, label: "Me" },
   ] as const;
 
+  const ThemeIcon = mode === "dark" ? Moon : mode === "system" ? MonitorSmartphone : Sun;
+
   return (
-    <div className="min-h-dvh bg-muted/30 text-foreground pb-20">
-      <header className="sticky top-0 z-30 border-b border-border/60 bg-card/85 backdrop-blur-md">
+    <div className="min-h-dvh text-foreground pb-24">
+      <header className="sticky top-0 z-30 bg-card/70 backdrop-blur-xl supports-[backdrop-filter]:bg-card/60 border-b border-border/40">
         <div className="mx-auto flex h-14 max-w-2xl items-center gap-2 px-4">
           <Link to="/" className="flex items-center gap-2">
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground text-lg font-bold shadow-sm shadow-primary/20">
+            <div className="grid h-9 w-9 place-items-center rounded-2xl grad-brand text-white text-lg font-bold soft-shadow">
               A
             </div>
-            <span className="text-xl font-bold tracking-tight text-foreground">AdventNet</span>
+            <span className="text-xl font-bold tracking-tight grad-text">AdventNet</span>
           </Link>
 
           <div className="ml-auto flex items-center gap-1">
@@ -58,7 +71,7 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
               >
                 <MoreHorizontal className="h-5 w-5" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuContent align="end" className="w-56 rounded-2xl border-border/40 soft-shadow">
                 <DropdownMenuLabel>Explore</DropdownMenuLabel>
                 <DropdownMenuItem onClick={() => navigate({ to: "/saved" })}>
                   <Bookmark className="mr-2 h-4 w-4" /> Saved
@@ -70,6 +83,10 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
                   <UsersIcon className="mr-2 h-4 w-4" /> People
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={cycle}>
+                  <ThemeIcon className="mr-2 h-4 w-4" />
+                  Theme: {mode.charAt(0).toUpperCase() + mode.slice(1)}
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={toggle}>
                   <Sun className={`mr-2 h-4 w-4 ${isSabbath ? "text-amber-500" : ""}`} />
                   {isSabbath ? "Turn off Sabbath mode" : "Sabbath mode"}
@@ -83,7 +100,7 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
           </div>
         </div>
         {isSabbath && (
-          <div className="border-t bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          <div className="bg-amber-50/80 dark:bg-amber-950/40 px-4 py-2 text-center text-xs font-medium text-amber-900 dark:text-amber-200">
             🕯️ Happy Sabbath — a blessed rest to you and your family.
           </div>
         )}
@@ -95,14 +112,14 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
         <Link
           to="/advent-ai"
           aria-label="Advent AI"
-          className="fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 hover:scale-105 transition-transform"
-          style={{ bottom: `calc(5rem + env(safe-area-inset-bottom))` }}
+          className="fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full grad-brand text-white lift hover:scale-105 transition-transform"
+          style={{ bottom: `calc(5.5rem + env(safe-area-inset-bottom))` }}
         >
           <Sparkles className="h-6 w-6" />
         </Link>
       )}
 
-      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-border/60 bg-card/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 bg-card/80 backdrop-blur-xl supports-[backdrop-filter]:bg-card/70 border-t border-border/40 pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-2xl items-center justify-around">
           {tabs.map((t) => {
             const active = path === t.to;
@@ -115,7 +132,7 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
                   active ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {active && <span className="absolute top-0 h-0.5 w-8 rounded-b-full bg-primary" />}
+                {active && <span className="absolute top-0 h-0.5 w-10 rounded-b-full grad-brand" />}
                 <Icon className={`h-6 w-6 ${active ? "" : "stroke-[1.75]"}`} />
                 <span>{t.label}</span>
               </Link>

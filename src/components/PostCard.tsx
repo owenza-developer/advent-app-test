@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Heart, MessageCircle, Globe2, Church, Users, Bookmark, Share2, UserPlus, UserCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Avatar } from "@/components/Avatar";
+import { usePresence } from "@/lib/usePresence";
 
 export type FeedPost = {
   id: string;
@@ -140,15 +142,19 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
     loadComments();
   }
 
-  const initial = (post.profile?.display_name ?? "?").charAt(0).toUpperCase();
+  const { isOnline } = usePresence(currentUserId);
   const AvatarBox = (
-    <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/15 font-semibold text-primary">
-      {post.profile?.avatar_url ? <img src={post.profile.avatar_url} alt="" className="h-full w-full object-cover" /> : initial}
-    </div>
+    <Avatar
+      src={post.profile?.avatar_url}
+      name={post.profile?.display_name}
+      seed={post.author_id}
+      size="md"
+      online={isOnline(post.author_id)}
+    />
   );
 
   return (
-    <Card className="overflow-hidden p-0">
+    <Card className="overflow-hidden p-0 border-border/40 surface">
       <div className="flex items-start gap-3 p-3">
         {authorHref ? <Link to={authorHref}>{AvatarBox}</Link> : AvatarBox}
         <div className="min-w-0 flex-1">
@@ -192,17 +198,19 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
           {comments.length === 0 && <p className="text-center text-xs text-muted-foreground">Be the first to comment.</p>}
           {comments.map((c) => {
             const href = c.profile?.username ? `/u/${c.profile.username}` : null;
-            const ini = (c.profile?.display_name ?? "?").charAt(0).toUpperCase();
+            const av = (
+              <Avatar
+                src={c.profile?.avatar_url}
+                name={c.profile?.display_name}
+                seed={c.author_id}
+                size="sm"
+                online={isOnline(c.author_id)}
+              />
+            );
             return (
               <div key={c.id} className="flex gap-2">
-                {href ? (
-                  <Link to={href} className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/15 text-xs font-semibold text-primary">
-                    {c.profile?.avatar_url ? <img src={c.profile.avatar_url} alt="" className="h-full w-full object-cover" /> : ini}
-                  </Link>
-                ) : (
-                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary">{ini}</div>
-                )}
-                <div className="min-w-0 flex-1 rounded-2xl bg-card px-3 py-2 text-sm shadow-sm">
+                {href ? <Link to={href}>{av}</Link> : av}
+                <div className="min-w-0 flex-1 rounded-2xl bg-card/80 px-3 py-2 text-sm soft-shadow">
                   {href ? (
                     <Link to={href} className="font-medium hover:underline">{c.profile?.display_name ?? "Member"}</Link>
                   ) : (
