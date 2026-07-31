@@ -48,9 +48,7 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
       <header className="sticky top-0 z-30 bg-card/70 backdrop-blur-xl supports-[backdrop-filter]:bg-card/60 border-b border-border/40">
         <div className="mx-auto flex h-14 max-w-2xl items-center gap-2 px-4">
           <Link to="/" className="flex items-center gap-2">
-            <div className="grid h-9 w-9 place-items-center rounded-2xl grad-brand text-white text-lg font-bold soft-shadow">
-              A
-            </div>
+            <img src={logo} alt="AdventNet" className="h-9 w-9 rounded-2xl soft-shadow" />
             <span className="text-xl font-bold tracking-tight grad-text">AdventNet</span>
           </Link>
 
