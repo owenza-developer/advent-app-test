@@ -934,8 +934,10 @@ export type Database = {
       }
       stories: {
         Row: {
+          audience: string
           audio_url: string | null
           author_id: string
+          background: string | null
           caption: string | null
           created_at: string
           expires_at: string
@@ -946,8 +948,10 @@ export type Database = {
           source_post_id: string | null
         }
         Insert: {
+          audience?: string
           audio_url?: string | null
           author_id: string
+          background?: string | null
           caption?: string | null
           created_at?: string
           expires_at?: string
@@ -958,8 +962,10 @@ export type Database = {
           source_post_id?: string | null
         }
         Update: {
+          audience?: string
           audio_url?: string | null
           author_id?: string
+          background?: string | null
           caption?: string | null
           created_at?: string
           expires_at?: string
