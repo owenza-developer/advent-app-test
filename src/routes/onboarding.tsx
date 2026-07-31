@@ -55,15 +55,28 @@ function Onboarding() {
 
   async function addRow(table: "conferences" | "stations" | "districts" | "churches", name: string, parent?: Record<string, string>) {
     if (!userId) return;
-    const payload = { name: name.toUpperCase(), created_by: userId, ...(parent ?? {}) };
+    const clean = name.trim().toUpperCase();
+    if (!clean) return;
+    const payload = { name: clean, created_by: userId, ...(parent ?? {}) };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data, error } = await (supabase.from(table) as any).insert(payload).select("id, name").single();
-    if (error) { toast.error(error.message); return; }
+    let { data, error } = await (supabase.from(table) as any).insert(payload).select("id, name").single();
+    if (error) {
+      // Already exists (unique index) — reuse the existing entry instead of duplicating.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let q: any = supabase.from(table).select("id, name").eq("name", clean);
+      for (const [k, v] of Object.entries(parent ?? {})) q = q.eq(k, v);
+      const { data: existing } = await q.maybeSingle();
+      if (!existing) { toast.error(error.message); return; }
+      data = existing;
+      toast.info(`${clean} already exists — selected it for you`);
+    }
     if (!data) return;
-    if (table === "conferences") { setConferences((p) => [...p, data].sort((a, b) => a.name.localeCompare(b.name))); setConf(data.id); }
-    if (table === "stations") { setStations((p) => [...p, data].sort((a, b) => a.name.localeCompare(b.name))); setStation(data.id); }
-    if (table === "districts") { setDistricts((p) => [...p, data].sort((a, b) => a.name.localeCompare(b.name))); setDistrict(data.id); }
-    if (table === "churches") { setChurches((p) => [...p, data].sort((a, b) => a.name.localeCompare(b.name))); setChurch(data.id); }
+    const upsert = (prev: Row[]) =>
+      (prev.some((r) => r.id === data.id) ? prev : [...prev, data]).sort((a, b) => a.name.localeCompare(b.name));
+    if (table === "conferences") { setConferences(upsert); setConf(data.id); }
+    if (table === "stations") { setStations(upsert); setStation(data.id); }
+    if (table === "districts") { setDistricts(upsert); setDistrict(data.id); }
+    if (table === "churches") { setChurches(upsert); setChurch(data.id); }
   }
 
   async function finish() {
