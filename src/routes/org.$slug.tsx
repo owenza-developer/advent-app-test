@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Building2, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
+import { EntityHeader } from "@/components/EntityHeader";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/org/$slug")({
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/org/$slug")({
   component: OrgPage,
 });
 
-type Org = { id: string; kind: string; name: string; slug: string; description: string | null; owner_id: string | null; privacy: string };
+type Org = { id: string; kind: string; name: string; slug: string; description: string | null; owner_id: string | null; privacy: string; avatar_url: string | null; cover_url: string | null };
 type Member = { user_id: string; role: string };
 
 function OrgPage() {
@@ -25,7 +26,7 @@ function OrgPage() {
   const [requested, setRequested] = useState(false);
 
   const load = useCallback(async (uid: string) => {
-    const { data: o } = await supabase.from("organizations").select("id, kind, name, slug, description, owner_id, privacy").eq("slug", slug).maybeSingle();
+    const { data: o } = await supabase.from("organizations").select("id, kind, name, slug, description, owner_id, privacy, avatar_url, cover_url").eq("slug", slug).maybeSingle();
     if (!o) return;
     setOrg(o as Org);
     const { data: m } = await supabase.from("organization_members").select("user_id, role").eq("org_id", o.id);
@@ -47,6 +48,14 @@ function OrgPage() {
       load(u.user.id);
     })();
   }, [navigate, load]);
+
+  async function saveArt(patch: { avatar_url?: string; cover_url?: string }) {
+    if (!org) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase.from("organizations") as any).update(patch).eq("id", org.id);
+    if (error) throw new Error(error.message);
+    setOrg({ ...org, ...patch });
+  }
 
   async function requestJoin() {
     if (!org || !me) return;
@@ -72,13 +81,18 @@ function OrgPage() {
   return (
     <AppLayout>
       <div className="space-y-3">
-        <Card className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="grid h-12 w-12 place-items-center rounded-full bg-primary/15 text-primary"><Building2 className="h-6 w-6" /></div>
-            <div className="min-w-0">
-              <h1 className="truncate text-xl font-semibold">{org.name}</h1>
-              <p className="text-xs uppercase text-muted-foreground">{org.kind}</p>
-            </div>
+        <EntityHeader
+          name={org.name}
+          seed={org.id}
+          avatarUrl={org.avatar_url}
+          coverUrl={org.cover_url}
+          canEdit={isAdmin}
+          folder="orgs"
+          onChange={saveArt}
+        >
+          <div className="min-w-0">
+            <h1 className="truncate text-xl font-semibold">{org.name}</h1>
+            <p className="text-xs uppercase text-muted-foreground">{org.kind}</p>
           </div>
           {org.description && <p className="mt-2 text-sm">{org.description}</p>}
           <p className="mt-1 text-xs text-muted-foreground">{members.length} member{members.length === 1 ? "" : "s"}</p>
@@ -88,7 +102,7 @@ function OrgPage() {
             {isAdmin && <Link to="/org/$slug/dashboard" params={{ slug: org.slug }}><Button variant="outline">Dashboard</Button></Link>}
             <Link to="/organizations"><Button variant="ghost">All organizations</Button></Link>
           </div>
-        </Card>
+        </EntityHeader>
         <Card className="p-4">
           <p className="font-semibold">About</p>
           <p className="mt-1 text-sm text-muted-foreground">Organization posts and events will appear here. Admins can manage members, post announcements, and configure settings from the dashboard.</p>

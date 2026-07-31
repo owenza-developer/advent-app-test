@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Building2 } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Avatar } from "@/components/Avatar";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/organizations")({
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/organizations")({
   component: OrgIndex,
 });
 
-type Org = { id: string; kind: string; name: string; slug: string; description: string | null };
+type Org = { id: string; kind: string; name: string; slug: string; description: string | null; avatar_url: string | null };
 
 function slugify(s: string) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 50) || "org-" + Math.random().toString(36).slice(2, 6); }
 
@@ -39,7 +40,7 @@ function OrgIndex() {
   }, [navigate]);
 
   async function load() {
-    const { data } = await supabase.from("organizations").select("id, kind, name, slug, description").order("created_at", { ascending: false }).limit(100);
+    const { data } = await supabase.from("organizations").select("id, kind, name, slug, description, avatar_url").order("created_at", { ascending: false }).limit(100);
     setOrgs((data ?? []) as Org[]);
   }
 
@@ -85,7 +86,7 @@ function OrgIndex() {
         {orgs.map((o) => (
           <Link key={o.id} to="/org/$slug" params={{ slug: o.slug }}>
             <Card className="flex items-center gap-3 p-3 hover:bg-accent">
-              <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/15 text-primary"><Building2 className="h-5 w-5" /></div>
+              <Avatar src={o.avatar_url} name={o.name} seed={o.id} size="md" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{o.name}</p>
                 <p className="text-xs uppercase text-muted-foreground">{o.kind}</p>

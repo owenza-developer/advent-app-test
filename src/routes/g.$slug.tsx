@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Lock, Globe2, MessageSquare, UserPlus, Settings as SettingsIcon } from "lucide-react";
+import { EntityHeader } from "@/components/EntityHeader";
 import { Composer } from "@/components/Composer";
 import { PostCard, type FeedPost } from "@/components/PostCard";
 import { toast } from "sonner";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/g/$slug")({
   component: GroupPage,
 });
 
-type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private"; members_can_invite: boolean };
+type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private"; members_can_invite: boolean; avatar_url: string | null; cover_url: string | null };
 
 function GroupPage() {
   const { slug } = Route.useParams();
@@ -47,7 +48,7 @@ function GroupPage() {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) { navigate({ to: "/auth" }); return; }
       setMe(u.user.id);
-      const { data: g } = await supabase.from("groups").select("id, name, slug, description, privacy, members_can_invite").eq("slug", slug).maybeSingle();
+      const { data: g } = await supabase.from("groups").select("id, name, slug, description, privacy, members_can_invite, avatar_url, cover_url").eq("slug", slug).maybeSingle();
       if (!g) return;
       setGroup(g as Group);
       const { data: mem } = await supabase.from("group_members").select("user_id, role").eq("group_id", g.id);
@@ -84,6 +85,14 @@ function GroupPage() {
     setGroup({ ...group, members_can_invite: !group.members_can_invite });
   }
 
+  async function saveArt(patch: { avatar_url?: string; cover_url?: string }) {
+    if (!group) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase.from("groups") as any).update(patch).eq("id", group.id);
+    if (error) throw new Error(error.message);
+    setGroup({ ...group, ...patch });
+  }
+
   async function join() {
     if (!group) return;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -109,7 +118,15 @@ function GroupPage() {
   return (
     <AppLayout>
       <div className="space-y-3">
-        <Card className="p-4">
+        <EntityHeader
+          name={group.name}
+          seed={group.id}
+          avatarUrl={group.avatar_url}
+          coverUrl={group.cover_url}
+          canEdit={myRole === "owner" || myRole === "admin"}
+          folder="groups"
+          onChange={saveArt}
+        >
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-semibold">{group.name}</h1>
             {group.privacy === "private" ? <Lock className="h-4 w-4" /> : <Globe2 className="h-4 w-4" />}
@@ -131,7 +148,7 @@ function GroupPage() {
             )}
             <Link to="/groups"><Button variant="ghost">All groups</Button></Link>
           </div>
-        </Card>
+        </EntityHeader>
 
         {inviteOpen && isMember && (
           <Card className="space-y-2 p-3">
