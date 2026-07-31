@@ -107,14 +107,14 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
 
       <main className={fullBleed ? "" : "mx-auto max-w-2xl px-0 py-3 sm:px-4"}>{children}</main>
 
-      {path !== "/advent-ai" && (
+      {!(path === "/advent-ai" || path.startsWith("/messages/") || path.startsWith("/call/")) && (
         <Link
           to="/advent-ai"
           aria-label="Advent AI"
-          className="fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full grad-brand text-white lift hover:scale-105 transition-transform"
-          style={{ bottom: `calc(5.5rem + env(safe-area-inset-bottom))` }}
+          className="fixed right-3 z-20 grid h-12 w-12 place-items-center rounded-full grad-brand text-white/95 opacity-90 lift transition-transform hover:scale-105"
+          style={{ bottom: `calc(7.5rem + env(safe-area-inset-bottom))` }}
         >
-          <Sparkles className="h-6 w-6" />
+          <Sparkles className="h-5 w-5" />
         </Link>
       )}
 
