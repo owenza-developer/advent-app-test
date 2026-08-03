@@ -64,13 +64,13 @@ export function Avatar({
     <span className={cn("relative inline-block shrink-0", className)}>
       <span
         className={cn(
-          "grid place-items-center overflow-hidden rounded-full font-semibold text-white ring-1 ring-black/5 dark:ring-white/10 soft-shadow",
+          "grid aspect-square place-items-center overflow-hidden rounded-full font-semibold text-white ring-1 ring-black/5 dark:ring-white/10 soft-shadow",
           `bg-gradient-to-br ${grad}`,
           SIZES[size],
         )}
       >
         {src ? (
-          <img src={src} alt="" className="h-full w-full object-cover" />
+          <img src={src} alt="" className="block h-full w-full rounded-full object-cover object-center" />
         ) : (
           <span className="drop-shadow-sm">{ini}</span>
         )}

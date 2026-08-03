@@ -142,11 +142,9 @@ function Index() {
               );
             }
             return (
-              <div className="space-y-3 pb-6">
+              <div className="space-y-2 pb-6 sm:space-y-4">
                 {filtered.map((p) => (
-                  <div key={p.id} className="sm:rounded-2xl sm:border sm:bg-card sm:shadow-sm [&>*]:sm:border-0">
-                    <PostCard post={p} currentUserId={userId} />
-                  </div>
+                  <PostCard key={p.id} post={p} currentUserId={userId} />
                 ))}
               </div>
             );
