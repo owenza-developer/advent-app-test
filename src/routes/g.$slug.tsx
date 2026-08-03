@@ -16,7 +16,7 @@ export const Route = createFileRoute("/g/$slug")({
   component: GroupPage,
 });
 
-type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private"; members_can_invite: boolean; avatar_url: string | null; cover_url: string | null };
+type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private"; members_can_invite: boolean; members_can_edit_art: boolean; avatar_url: string | null; cover_url: string | null };
 
 function GroupPage() {
   const { slug } = Route.useParams();
@@ -48,7 +48,7 @@ function GroupPage() {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) { navigate({ to: "/auth" }); return; }
       setMe(u.user.id);
-      const { data: g } = await supabase.from("groups").select("id, name, slug, description, privacy, members_can_invite, avatar_url, cover_url").eq("slug", slug).maybeSingle();
+      const { data: g } = await supabase.from("groups").select("id, name, slug, description, privacy, members_can_invite, members_can_edit_art, avatar_url, cover_url").eq("slug", slug).maybeSingle();
       if (!g) return;
       setGroup(g as Group);
       const { data: mem } = await supabase.from("group_members").select("user_id, role").eq("group_id", g.id);
