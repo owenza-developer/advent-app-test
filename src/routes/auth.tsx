@@ -2,11 +2,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Check, X, Loader2 } from "lucide-react";
+import { Check, X, Loader2, Eye, EyeOff } from "lucide-react";
+import logo from "@/assets/adventnet-logo.png";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -28,6 +27,7 @@ function AuthPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [uStatus, setUStatus] = useState<"idle" | "checking" | "ok" | "taken" | "short">("idle");
@@ -38,7 +38,6 @@ function AuthPage() {
     });
   }, [navigate]);
 
-  // Live username availability while typing (signup only)
   useEffect(() => {
     if (mode !== "signup") return;
     if (username.length === 0) { setUStatus("idle"); return; }
@@ -70,7 +69,6 @@ function AuthPage() {
         toast.success("Welcome to AdventNet!");
         navigate({ to: "/" });
       } else {
-        // Username -> email lookup, then password sign-in
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const { data: em, error: rpcErr } = await (supabase as any).rpc("email_for_username", { _username: username });
         if (rpcErr) throw rpcErr;
@@ -86,88 +84,108 @@ function AuthPage() {
     }
   }
 
+  const field =
+    "h-12 rounded-xl border-0 bg-muted/70 px-4 text-[15px] shadow-none focus-visible:ring-2 focus-visible:ring-primary/40";
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/10 via-background to-background px-4 py-12">
-      <div className="mx-auto max-w-md">
+    <div className="relative min-h-dvh overflow-hidden">
+      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-primary/25 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-primary/15 blur-3xl" />
+
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-10">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-2xl bg-primary text-primary-foreground text-3xl font-bold shadow-lg">
-            A
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight">AdventNet</h1>
+          <img src={logo} alt="AdventNet" className="mx-auto mb-4 h-20 w-20 rounded-3xl object-contain lift" />
+          <h1 className="text-3xl font-bold tracking-tight grad-text">AdventNet</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             The social home for the worldwide Adventist family.
           </p>
         </div>
 
-        <Card className="p-6 shadow-sm">
-          <div className="mb-4 flex rounded-md bg-muted p-1 text-sm">
-            <button
-              type="button"
-              onClick={() => setMode("signin")}
-              className={`flex-1 rounded py-1.5 font-medium transition ${mode === "signin" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
-            >Sign in</button>
-            <button
-              type="button"
-              onClick={() => setMode("signup")}
-              className={`flex-1 rounded py-1.5 font-medium transition ${mode === "signup" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
-            >Create account</button>
+        <div className="rounded-3xl bg-card/80 p-6 backdrop-blur-xl lift">
+          <div className="mb-5 flex rounded-full bg-muted p-1 text-sm">
+            {(["signin", "signup"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMode(m)}
+                className={`flex-1 rounded-full py-2 font-semibold transition ${
+                  mode === m ? "bg-card text-foreground soft-shadow" : "text-muted-foreground"
+                }`}
+              >
+                {m === "signin" ? "Sign in" : "Create account"}
+              </button>
+            ))}
           </div>
 
           <form onSubmit={submit} className="space-y-3">
             {mode === "signup" && (
-              <div>
-                <Label htmlFor="name">Full name</Label>
-                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required />
-              </div>
+              <Input className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" required />
             )}
-            <div>
-              <Label htmlFor="username">Username</Label>
-              <div className="relative">
-                <Input
-                  id="username"
-                  value={username}
-                  onChange={(e) => setUsername(cleanUsername(e.target.value))}
-                  placeholder={mode === "signup" ? "pick_a_username" : "your_username"}
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  required
-                  minLength={3}
-                  maxLength={20}
-                />
-                {mode === "signup" && username.length >= 3 && (
-                  <span className="absolute right-2 top-1/2 -translate-y-1/2">
-                    {uStatus === "checking" && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-                    {uStatus === "ok" && <Check className="h-4 w-4 text-primary" />}
-                    {uStatus === "taken" && <X className="h-4 w-4 text-destructive" />}
-                  </span>
-                )}
-              </div>
-              {mode === "signup" && (
-                <p className={`mt-1 text-xs ${uStatus === "taken" ? "text-destructive" : "text-muted-foreground"}`}>
-                  {uStatus === "taken" ? "That username is taken." :
-                   uStatus === "ok" ? "Username is available." :
-                   uStatus === "short" ? "Min 3 characters." :
-                   "Letters, numbers, underscore. 3–20 chars."}
-                </p>
+
+            <div className="relative">
+              <Input
+                className={field}
+                value={username}
+                onChange={(e) => setUsername(cleanUsername(e.target.value))}
+                placeholder="Username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                required
+                minLength={3}
+                maxLength={20}
+              />
+              {mode === "signup" && username.length >= 3 && (
+                <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                  {uStatus === "checking" && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                  {uStatus === "ok" && <Check className="h-4 w-4 text-emerald-500" />}
+                  {uStatus === "taken" && <X className="h-4 w-4 text-destructive" />}
+                </span>
               )}
             </div>
             {mode === "signup" && (
-              <div>
-                <Label htmlFor="email">Email (for account recovery only)</Label>
-                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-              </div>
+              <p className={`-mt-1 px-1 text-xs ${uStatus === "taken" ? "text-destructive" : "text-muted-foreground"}`}>
+                {uStatus === "taken" ? "That username is taken."
+                  : uStatus === "ok" ? "Username is available."
+                  : uStatus === "short" ? "Min 3 characters."
+                  : "Letters, numbers, underscore. 3–20 chars."}
+              </p>
             )}
-            <div>
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} required />
+
+            {mode === "signup" && (
+              <Input className={field} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email (for recovery)" required />
+            )}
+
+            <div className="relative">
+              <Input
+                className={`${field} pr-12`}
+                type={showPw ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                minLength={6}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((v) => !v)}
+                aria-label={showPw ? "Hide password" : "Show password"}
+                className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
-            <Button type="submit" className="w-full" disabled={busy}>
+
+            <Button
+              type="submit"
+              disabled={busy}
+              className="h-12 w-full rounded-xl text-[15px] font-semibold grad-brand text-white border-0 lift hover:opacity-95"
+            >
               {busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
             </Button>
           </form>
-        </Card>
+        </div>
 
-        <p className="mt-4 text-center text-xs text-muted-foreground">
+        <p className="mt-6 text-center text-xs text-muted-foreground">
           By continuing, you agree to use AdventNet respectfully and in the spirit of Christian fellowship.
         </p>
       </div>
