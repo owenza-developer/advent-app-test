@@ -153,49 +153,86 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
     />
   );
 
+  const scopeLabel = post.scope === "public" ? "Public" : post.scope === "church" ? "Church" : "Department";
+
   return (
-    <Card className="overflow-hidden p-0 border-border/40 surface">
-      <div className="flex items-start gap-3 p-3">
+    <article className="bg-card sm:rounded-2xl sm:soft-shadow">
+      {/* header */}
+      <div className="flex items-center gap-3 px-3 py-2.5">
         {authorHref ? <Link to={authorHref}>{AvatarBox}</Link> : AvatarBox}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline gap-2">
-            {authorHref ? (
-              <Link to={authorHref} className="truncate font-medium hover:underline">{post.profile?.display_name ?? "Member"}</Link>
-            ) : (
-              <span className="truncate font-medium">{post.profile?.display_name ?? "Member"}</span>
-            )}
-            <span className="text-xs text-muted-foreground">{timeAgo(post.created_at)}</span>
-            <span className="ml-auto inline-flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground">
-              <ScopeIcon scope={post.scope} /> {post.scope}
-            </span>
-          </div>
-          {post.content && <p className="mt-1 whitespace-pre-wrap text-sm">{post.content}</p>}
+        <div className="min-w-0 flex-1 leading-tight">
+          {authorHref ? (
+            <Link to={authorHref} className="block truncate text-sm font-semibold hover:underline">
+              {post.profile?.display_name ?? "Member"}
+            </Link>
+          ) : (
+            <span className="block truncate text-sm font-semibold">{post.profile?.display_name ?? "Member"}</span>
+          )}
+          <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            <ScopeIcon scope={post.scope} /> {scopeLabel} · {timeAgo(post.created_at)}
+          </span>
         </div>
         {!isOwn && (
-          <Button variant={following ? "secondary" : "outline"} size="sm" onClick={toggleFollow} className="h-7 px-2 text-xs">
-            {following ? <><UserCheck className="mr-1 h-3 w-3" />Following</> : <><UserPlus className="mr-1 h-3 w-3" />Follow</>}
-          </Button>
+          <button
+            onClick={toggleFollow}
+            className={`text-sm font-semibold ${following ? "text-muted-foreground" : "text-primary"}`}
+          >
+            {following ? "Following" : "Follow"}
+          </button>
         )}
       </div>
-      {post.image_url && <img src={post.image_url} alt="" className="w-full object-cover" />}
-      {post.video_url && <video src={post.video_url} controls playsInline className="w-full bg-black" />}
-      <div className="flex items-center gap-1 border-t px-2 py-1 text-sm">
-        <Button variant="ghost" size="sm" onClick={toggleLike} className={liked ? "text-primary" : ""}>
-          <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} /> {likes || ""}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => { setShowComments((v) => !v); if (!showComments) loadComments(); }}>
-          <MessageCircle className="h-4 w-4" /> {commentCount || "Comment"}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={share}>
-          <Share2 className="h-4 w-4" /> Share
-        </Button>
-        <Button variant="ghost" size="sm" onClick={toggleSave} className={`ml-auto ${saved ? "text-primary" : ""}`}>
-          <Bookmark className={`h-4 w-4 ${saved ? "fill-current" : ""}`} />
-        </Button>
+
+      {/* media — same frame for every post, fits phone and desktop */}
+      {(post.image_url || post.video_url) && (
+        <div className="relative w-full overflow-hidden bg-black sm:rounded-none">
+          <div className="mx-auto flex aspect-[4/5] w-full items-center justify-center sm:aspect-square">
+            {post.image_url && <img src={post.image_url} alt="" className="h-full w-full object-cover" />}
+            {post.video_url && (
+              <video src={post.video_url} controls playsInline className="h-full w-full object-cover" />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* actions */}
+      <div className="flex items-center gap-4 px-3 pt-2.5">
+        <button onClick={toggleLike} aria-label="Like" className={liked ? "text-rose-500" : "text-foreground"}>
+          <Heart className={`h-6 w-6 ${liked ? "fill-current" : ""}`} />
+        </button>
+        <button
+          aria-label="Comment"
+          onClick={() => { setShowComments((v) => !v); if (!showComments) loadComments(); }}
+        >
+          <MessageCircle className="h-6 w-6" />
+        </button>
+        <button onClick={share} aria-label="Share"><Share2 className="h-6 w-6" /></button>
+        <button onClick={toggleSave} aria-label="Save" className={`ml-auto ${saved ? "text-primary" : ""}`}>
+          <Bookmark className={`h-6 w-6 ${saved ? "fill-current" : ""}`} />
+        </button>
       </div>
+
+      {/* likes + caption */}
+      <div className="space-y-1 px-3 pb-3 pt-2 text-sm">
+        {likes > 0 && <p className="font-semibold">{likes} {likes === 1 ? "like" : "likes"}</p>}
+        {post.content && (
+          <p className="whitespace-pre-wrap">
+            <span className="mr-1.5 font-semibold">{post.profile?.username ?? post.profile?.display_name ?? "Member"}</span>
+            {post.content}
+          </p>
+        )}
+        {commentCount > 0 && (
+          <button
+            className="text-sm text-muted-foreground"
+            onClick={() => { setShowComments((v) => !v); if (!showComments) loadComments(); }}
+          >
+            View all {commentCount} comments
+          </button>
+        )}
+      </div>
+
       {showComments && (
-        <div className="space-y-2 border-t bg-muted/30 p-3">
-          {comments.length === 0 && <p className="text-center text-xs text-muted-foreground">Be the first to comment.</p>}
+        <div className="space-y-2 px-3 pb-3">
+          {comments.length === 0 && <p className="text-xs text-muted-foreground">Be the first to comment.</p>}
           {comments.map((c) => {
             const href = c.profile?.username ? `/u/${c.profile.username}` : null;
             const av = (
@@ -210,25 +247,33 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
             return (
               <div key={c.id} className="flex gap-2">
                 {href ? <Link to={href}>{av}</Link> : av}
-                <div className="min-w-0 flex-1 rounded-2xl bg-card/80 px-3 py-2 text-sm soft-shadow">
+                <div className="min-w-0 flex-1 text-sm">
                   {href ? (
-                    <Link to={href} className="font-medium hover:underline">{c.profile?.display_name ?? "Member"}</Link>
+                    <Link to={href} className="font-semibold hover:underline">{c.profile?.display_name ?? "Member"}</Link>
                   ) : (
-                    <span className="font-medium">{c.profile?.display_name ?? "Member"}</span>
+                    <span className="font-semibold">{c.profile?.display_name ?? "Member"}</span>
                   )}
-                  <span className="ml-2 text-[10px] text-muted-foreground">{timeAgo(c.created_at)}</span>
-                  <p className="mt-0.5 whitespace-pre-wrap">{c.content}</p>
+                  <span className="ml-2 text-[11px] text-muted-foreground">{timeAgo(c.created_at)}</span>
+                  <p className="whitespace-pre-wrap break-words">{c.content}</p>
                 </div>
               </div>
             );
           })}
-          <div className="flex gap-2 pt-1">
-            <Input value={newComment} onChange={(e) => setNewComment(e.target.value)} placeholder="Write a comment…"
-              onKeyDown={(e) => { if (e.key === "Enter") addComment(); }} />
-            <Button size="sm" onClick={addComment}>Send</Button>
+          <div className="flex items-center gap-2 rounded-full bg-muted px-3 py-1.5">
+            <input
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+              placeholder="Add a comment…"
+              onKeyDown={(e) => { if (e.key === "Enter") addComment(); }}
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            />
+            <button onClick={addComment} className="text-sm font-semibold text-primary disabled:opacity-40" disabled={!newComment.trim()}>
+              Post
+            </button>
           </div>
         </div>
       )}
-    </Card>
+    </article>
   );
 }
+
