@@ -84,6 +84,15 @@ function GroupPage() {
     if (error) return toast.error(error.message);
     setGroup({ ...group, members_can_invite: !group.members_can_invite });
   }
+  async function toggleArtPerm() {
+    if (!group) return;
+    const next = !group.members_can_edit_art;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase.from("groups") as any).update({ members_can_edit_art: next }).eq("id", group.id);
+    if (error) return toast.error(error.message);
+    setGroup({ ...group, members_can_edit_art: next });
+    toast.success(next ? "Members can now change the icon & cover" : "Only admins can change the icon & cover");
+  }
 
   async function saveArt(patch: { avatar_url?: string; cover_url?: string }) {
     if (!group) return;
