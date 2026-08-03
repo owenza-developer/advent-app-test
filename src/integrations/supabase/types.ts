@@ -333,6 +333,7 @@ export type Database = {
           created_by: string
           description: string | null
           id: string
+          members_can_edit_art: boolean
           members_can_invite: boolean
           name: string
           privacy: Database["public"]["Enums"]["group_privacy"]
@@ -346,6 +347,7 @@ export type Database = {
           created_by: string
           description?: string | null
           id?: string
+          members_can_edit_art?: boolean
           members_can_invite?: boolean
           name: string
           privacy?: Database["public"]["Enums"]["group_privacy"]
@@ -359,6 +361,7 @@ export type Database = {
           created_by?: string
           description?: string | null
           id?: string
+          members_can_edit_art?: boolean
           members_can_invite?: boolean
           name?: string
           privacy?: Database["public"]["Enums"]["group_privacy"]
