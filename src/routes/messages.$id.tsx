@@ -2,9 +2,8 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Send, Phone, Video } from "lucide-react";
+import { Avatar } from "@/components/Avatar";
+import { ArrowLeft, Send, Phone, Video, ImagePlus, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/messages/$id")({
@@ -12,8 +11,18 @@ export const Route = createFileRoute("/messages/$id")({
   component: ChatThread,
 });
 
-type Msg = { id: string; sender_id: string; body: string | null; created_at: string };
+type Msg = {
+  id: string;
+  sender_id: string;
+  body: string | null;
+  attachment_url?: string | null;
+  created_at: string;
+};
 type Sender = { display_name: string; avatar_url: string | null };
+
+function isVideo(url: string) {
+  return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);
+}
 
 function ChatThread() {
   const { id } = Route.useParams();
@@ -24,6 +33,9 @@ function ChatThread() {
   const [senders, setSenders] = useState<Map<string, Sender>>(new Map());
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [pending, setPending] = useState<{ file: File; preview: string; kind: "image" | "video" } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -60,7 +72,12 @@ function ChatThread() {
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages.length]);
 
   async function loadMessages() {
-    const { data } = await supabase.from("messages").select("id, sender_id, body, created_at").eq("conversation_id", id).order("created_at", { ascending: true }).limit(200);
+    const { data } = await supabase
+      .from("messages")
+      .select("id, sender_id, body, attachment_url, created_at")
+      .eq("conversation_id", id)
+      .order("created_at", { ascending: true })
+      .limit(200);
     const list = (data ?? []) as Msg[];
     setMessages(list);
     await hydrateSenders(list.map((m) => m.sender_id));
@@ -78,64 +95,168 @@ function ChatThread() {
     }
   }
 
+  function pickFile(f: File | null) {
+    if (!f) return;
+    const kind = f.type.startsWith("video") ? "video" : "image";
+    if (pending) URL.revokeObjectURL(pending.preview);
+    setPending({ file: f, preview: URL.createObjectURL(f), kind });
+  }
+
+  async function uploadAttachment(file: File): Promise<string> {
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) throw new Error("Not signed in");
+    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const path = `${u.user.id}/chat/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from("post-media").upload(path, file);
+    if (error) throw error;
+    const { data: signed } = await supabase.storage.from("post-media").createSignedUrl(path, 60 * 60 * 24 * 365);
+    if (!signed?.signedUrl) throw new Error("Could not create media link");
+    return signed.signedUrl;
+  }
+
   async function send() {
-    if (!text.trim() || !me || sending) return;
+    if ((!text.trim() && !pending) || !me || sending) return;
     const body = text.trim();
+    const att = pending;
     setText("");
+    setPending(null);
     setSending(true);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase.rpc as any)("send_message", { _conversation: id, _body: body, _attachment_url: null });
-    setSending(false);
-    if (error) {
+    try {
+      let attachment_url: string | null = null;
+      if (att) {
+        setUploading(true);
+        attachment_url = await uploadAttachment(att.file);
+        setUploading(false);
+        URL.revokeObjectURL(att.preview);
+      }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error } = await (supabase.rpc as any)("send_message", {
+        _conversation: id, _body: body || null, _attachment_url: attachment_url,
+      });
+      if (error) throw error;
+    } catch (e) {
       setText(body);
-      toast.error(error.message);
+      if (att) setPending(att);
+      toast.error(e instanceof Error ? e.message : "Could not send");
+    } finally {
+      setUploading(false);
+      setSending(false);
     }
   }
 
   return (
     <AppLayout fullBleed>
-      <div className="flex h-[calc(100vh-7.5rem)] flex-col bg-background">
-        <div className="flex items-center gap-2 border-b bg-card px-3 py-2">
-          <Link to="/messages" className="grid h-8 w-8 place-items-center rounded-full hover:bg-accent"><ArrowLeft className="h-4 w-4" /></Link>
-          <p className="flex-1 truncate font-semibold">{title}</p>
+      <div className="flex h-[calc(100dvh-7.5rem)] flex-col bg-background">
+        {/* Instagram-style header */}
+        <div className="flex items-center gap-3 bg-background/80 px-2 py-2 backdrop-blur-xl">
+          <Link to="/messages" className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent">
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+          <Avatar name={title} seed={id} size="sm" />
+          <p className="flex-1 truncate text-[15px] font-semibold">{title}</p>
           <button
             aria-label="Voice call"
             onClick={() => navigate({ to: "/call/$room", params: { room: `an-${id}` } })}
-            className="grid h-9 w-9 place-items-center rounded-full text-primary hover:bg-accent"
+            className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent"
           >
-            <Phone className="h-4 w-4" />
+            <Phone className="h-5 w-5" />
           </button>
           <button
             aria-label="Video call"
             onClick={() => navigate({ to: "/call/$room", params: { room: `an-${id}` } })}
-            className="grid h-9 w-9 place-items-center rounded-full text-primary hover:bg-accent"
+            className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent"
           >
-            <Video className="h-4 w-4" />
+            <Video className="h-5 w-5" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-3">
-          {messages.map((m) => {
+
+        <div className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
+          {messages.map((m, i) => {
             const mine = m.sender_id === me;
             const s = senders.get(m.sender_id);
+            const prev = messages[i - 1];
+            const grouped = prev && prev.sender_id === m.sender_id;
             return (
-              <div key={m.id} className={`mb-2 flex gap-2 ${mine ? "flex-row-reverse" : ""}`}>
-                {!mine && (
-                  <div className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/15 text-xs font-semibold text-primary">
-                    {s?.avatar_url ? <img src={s.avatar_url} alt="" className="h-full w-full object-cover" /> : (s?.display_name ?? "?").charAt(0).toUpperCase()}
-                  </div>
+              <div key={m.id} className={`flex items-end gap-2 ${mine ? "flex-row-reverse" : ""} ${grouped ? "mt-0.5" : "mt-3"}`}>
+                {!mine && (grouped
+                  ? <span className="h-7 w-7 shrink-0" />
+                  : <Avatar src={s?.avatar_url} name={s?.display_name} seed={m.sender_id} size="sm" className="mb-0.5" />
                 )}
-                <div className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${mine ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-                  {!mine && <p className="text-[10px] opacity-70">{s?.display_name ?? "Member"}</p>}
-                  <p className="whitespace-pre-wrap">{m.body}</p>
+                <div className={`max-w-[76%] ${mine ? "items-end" : "items-start"} flex flex-col gap-1`}>
+                  {!mine && !grouped && (
+                    <span className="px-3 text-[11px] text-muted-foreground">{s?.display_name ?? "Member"}</span>
+                  )}
+                  {m.attachment_url && (
+                    <div className="overflow-hidden rounded-2xl bg-muted">
+                      {isVideo(m.attachment_url)
+                        ? <video src={m.attachment_url} controls playsInline className="max-h-80 w-full bg-black object-cover" />
+                        : <img src={m.attachment_url} alt="" className="max-h-80 w-full object-cover" />}
+                    </div>
+                  )}
+                  {m.body && (
+                    <div
+                      className={`rounded-3xl px-4 py-2 text-[15px] leading-snug ${
+                        mine ? "grad-brand text-white" : "bg-muted text-foreground"
+                      }`}
+                    >
+                      <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                    </div>
+                  )}
                 </div>
               </div>
             );
           })}
           <div ref={endRef} />
         </div>
-        <div className="flex items-center gap-2 border-t bg-card p-2">
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message…" onKeyDown={(e) => { if (e.key === "Enter") send(); }} />
-          <Button size="icon" onClick={send} disabled={sending || !text.trim()}><Send className="h-4 w-4" /></Button>
+
+        {/* Instagram-style composer */}
+        <div className="px-3 pb-3 pt-1">
+          {pending && (
+            <div className="relative mb-2 inline-block overflow-hidden rounded-2xl bg-muted">
+              {pending.kind === "video"
+                ? <video src={pending.preview} className="h-24 w-24 object-cover" />
+                : <img src={pending.preview} alt="" className="h-24 w-24 object-cover" />}
+              <button
+                onClick={() => { URL.revokeObjectURL(pending.preview); setPending(null); }}
+                className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white"
+                aria-label="Remove attachment"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+          <div className="flex items-center gap-2 rounded-full bg-muted px-2 py-1.5">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*,video/*"
+              className="hidden"
+              onChange={(e) => { pickFile(e.target.files?.[0] ?? null); e.target.value = ""; }}
+            />
+            <button
+              type="button"
+              aria-label="Send photo or video"
+              onClick={() => fileRef.current?.click()}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full grad-brand text-white"
+            >
+              <ImagePlus className="h-4 w-4" />
+            </button>
+            <input
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Message…"
+              onKeyDown={(e) => { if (e.key === "Enter") send(); }}
+              className="min-w-0 flex-1 bg-transparent px-1 text-[15px] outline-none placeholder:text-muted-foreground"
+            />
+            <button
+              onClick={send}
+              disabled={sending || (!text.trim() && !pending)}
+              aria-label="Send"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-primary disabled:opacity-40"
+            >
+              {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
       </div>
     </AppLayout>

@@ -16,7 +16,7 @@ export const Route = createFileRoute("/g/$slug")({
   component: GroupPage,
 });
 
-type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private"; members_can_invite: boolean; avatar_url: string | null; cover_url: string | null };
+type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private"; members_can_invite: boolean; members_can_edit_art: boolean; avatar_url: string | null; cover_url: string | null };
 
 function GroupPage() {
   const { slug } = Route.useParams();
@@ -48,7 +48,7 @@ function GroupPage() {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) { navigate({ to: "/auth" }); return; }
       setMe(u.user.id);
-      const { data: g } = await supabase.from("groups").select("id, name, slug, description, privacy, members_can_invite, avatar_url, cover_url").eq("slug", slug).maybeSingle();
+      const { data: g } = await supabase.from("groups").select("id, name, slug, description, privacy, members_can_invite, members_can_edit_art, avatar_url, cover_url").eq("slug", slug).maybeSingle();
       if (!g) return;
       setGroup(g as Group);
       const { data: mem } = await supabase.from("group_members").select("user_id, role").eq("group_id", g.id);
@@ -83,6 +83,15 @@ function GroupPage() {
     const { error } = await (supabase.from("groups") as any).update({ members_can_invite: !group.members_can_invite }).eq("id", group.id);
     if (error) return toast.error(error.message);
     setGroup({ ...group, members_can_invite: !group.members_can_invite });
+  }
+  async function toggleArtPerm() {
+    if (!group) return;
+    const next = !group.members_can_edit_art;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase.from("groups") as any).update({ members_can_edit_art: next }).eq("id", group.id);
+    if (error) return toast.error(error.message);
+    setGroup({ ...group, members_can_edit_art: next });
+    toast.success(next ? "Members can now change the icon & cover" : "Only admins can change the icon & cover");
   }
 
   async function saveArt(patch: { avatar_url?: string; cover_url?: string }) {
@@ -123,7 +132,7 @@ function GroupPage() {
           seed={group.id}
           avatarUrl={group.avatar_url}
           coverUrl={group.cover_url}
-          canEdit={myRole === "owner" || myRole === "admin"}
+          canEdit={myRole === "owner" || myRole === "admin" || (isMember && group.members_can_edit_art)}
           folder="groups"
           onChange={saveArt}
         >
@@ -141,10 +150,16 @@ function GroupPage() {
               <Button variant="outline" onClick={openInvite}><UserPlus className="mr-1 h-4 w-4" /> Invite</Button>
             )}
             {(myRole === "owner" || myRole === "admin") && (
-              <Button size="sm" variant="ghost" onClick={toggleInvitePerm}>
-                <SettingsIcon className="mr-1 h-4 w-4" />
-                {group.members_can_invite ? "Members can invite" : "Admins only"}
-              </Button>
+              <>
+                <Button size="sm" variant="ghost" onClick={toggleInvitePerm}>
+                  <SettingsIcon className="mr-1 h-4 w-4" />
+                  {group.members_can_invite ? "Members can invite" : "Admins only"}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={toggleArtPerm}>
+                  <SettingsIcon className="mr-1 h-4 w-4" />
+                  {group.members_can_edit_art ? "Members can edit icon & cover" : "Only admins edit icon & cover"}
+                </Button>
+              </>
             )}
             <Link to="/groups"><Button variant="ghost">All groups</Button></Link>
           </div>
