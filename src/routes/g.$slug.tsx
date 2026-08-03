@@ -132,7 +132,7 @@ function GroupPage() {
           seed={group.id}
           avatarUrl={group.avatar_url}
           coverUrl={group.cover_url}
-          canEdit={myRole === "owner" || myRole === "admin"}
+          canEdit={myRole === "owner" || myRole === "admin" || (isMember && group.members_can_edit_art)}
           folder="groups"
           onChange={saveArt}
         >
@@ -150,10 +150,16 @@ function GroupPage() {
               <Button variant="outline" onClick={openInvite}><UserPlus className="mr-1 h-4 w-4" /> Invite</Button>
             )}
             {(myRole === "owner" || myRole === "admin") && (
-              <Button size="sm" variant="ghost" onClick={toggleInvitePerm}>
-                <SettingsIcon className="mr-1 h-4 w-4" />
-                {group.members_can_invite ? "Members can invite" : "Admins only"}
-              </Button>
+              <>
+                <Button size="sm" variant="ghost" onClick={toggleInvitePerm}>
+                  <SettingsIcon className="mr-1 h-4 w-4" />
+                  {group.members_can_invite ? "Members can invite" : "Admins only"}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={toggleArtPerm}>
+                  <SettingsIcon className="mr-1 h-4 w-4" />
+                  {group.members_can_edit_art ? "Members can edit icon & cover" : "Only admins edit icon & cover"}
+                </Button>
+              </>
             )}
             <Link to="/groups"><Button variant="ghost">All groups</Button></Link>
           </div>
