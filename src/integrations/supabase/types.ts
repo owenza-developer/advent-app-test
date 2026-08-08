@@ -231,6 +231,41 @@ export type Database = {
           },
         ]
       }
+      event_rsvps: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_rsvps_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "org_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       follows: {
         Row: {
           created_at: string
@@ -481,37 +516,85 @@ export type Database = {
       }
       org_events: {
         Row: {
+          address: string | null
+          banner_url: string | null
+          capacity: number | null
+          category: string
+          contact_email: string | null
+          contact_phone: string | null
           created_at: string
           created_by: string | null
           description: string | null
           ends_at: string | null
+          gallery: Json
           id: string
+          is_online: boolean
+          latitude: number | null
+          livestream_url: string | null
           location: string | null
-          org_id: string
+          longitude: number | null
+          org_id: string | null
+          price_cents: number
+          resources: Json
+          schedule: Json
+          speakers: Json
           starts_at: string
           title: string
+          visibility: string
         }
         Insert: {
+          address?: string | null
+          banner_url?: string | null
+          capacity?: number | null
+          category?: string
+          contact_email?: string | null
+          contact_phone?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           ends_at?: string | null
+          gallery?: Json
           id?: string
+          is_online?: boolean
+          latitude?: number | null
+          livestream_url?: string | null
           location?: string | null
-          org_id: string
+          longitude?: number | null
+          org_id?: string | null
+          price_cents?: number
+          resources?: Json
+          schedule?: Json
+          speakers?: Json
           starts_at: string
           title: string
+          visibility?: string
         }
         Update: {
+          address?: string | null
+          banner_url?: string | null
+          capacity?: number | null
+          category?: string
+          contact_email?: string | null
+          contact_phone?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           ends_at?: string | null
+          gallery?: Json
           id?: string
+          is_online?: boolean
+          latitude?: number | null
+          livestream_url?: string | null
           location?: string | null
-          org_id?: string
+          longitude?: number | null
+          org_id?: string | null
+          price_cents?: number
+          resources?: Json
+          schedule?: Json
+          speakers?: Json
           starts_at?: string
           title?: string
+          visibility?: string
         }
         Relationships: [
           {
