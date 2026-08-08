@@ -1,7 +1,7 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Home, LogOut, User as UserIcon, Sun, Moon, MonitorSmartphone, Sparkles, Film,
-  Bookmark, MessageSquare, Users as UsersIcon, Building2, MoreHorizontal, Search,
+  Bookmark, MessageSquare, Users as UsersIcon, Building2, MoreHorizontal, Search, CalendarDays,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,7 +37,7 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
   const tabs = [
     { to: "/", icon: Home, label: "Home" },
     { to: "/reels", icon: Film, label: "Reels" },
-    { to: "/groups", icon: UsersIcon, label: "Groups" },
+    { to: "/events", icon: CalendarDays, label: "Events" },
     { to: "/messages", icon: MessageSquare, label: "Chats" },
     { to: "/profile", icon: UserIcon, label: "Me" },
   ] as const;
@@ -72,6 +72,9 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl border-border/40 soft-shadow">
                 <DropdownMenuLabel>Explore</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => navigate({ to: "/groups" })}>
+                  <UsersIcon className="mr-2 h-4 w-4" /> Groups
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate({ to: "/saved" })}>
                   <Bookmark className="mr-2 h-4 w-4" /> Saved
                 </DropdownMenuItem>

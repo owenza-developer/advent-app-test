@@ -18,6 +18,7 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as GroupsRouteImport } from './routes/groups'
+import { Route as EventsRouteImport } from './routes/events'
 import { Route as DepartmentsRouteImport } from './routes/departments'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdventAiRouteImport } from './routes/advent-ai'
@@ -26,6 +27,7 @@ import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as OrgSlugRouteImport } from './routes/org.$slug'
 import { Route as MessagesIdRouteImport } from './routes/messages.$id'
 import { Route as GSlugRouteImport } from './routes/g.$slug'
+import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as DIdRouteImport } from './routes/d.$id'
 import { Route as CallRoomRouteImport } from './routes/call.$room'
 import { Route as OrgSlugDashboardRouteImport } from './routes/org.$slug.dashboard'
@@ -75,6 +77,11 @@ const GroupsRoute = GroupsRouteImport.update({
   path: '/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DepartmentsRoute = DepartmentsRouteImport.update({
   id: '/departments',
   path: '/departments',
@@ -115,6 +122,11 @@ const GSlugRoute = GSlugRouteImport.update({
   path: '/g/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventsIdRoute = EventsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => EventsRoute,
+} as any)
 const DIdRoute = DIdRouteImport.update({
   id: '/d/$id',
   path: '/d/$id',
@@ -136,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
   '/departments': typeof DepartmentsRoute
+  '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
@@ -147,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/saved': typeof SavedRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
+  '/events/$id': typeof EventsIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
   '/org/$slug': typeof OrgSlugRouteWithChildren
@@ -158,6 +172,7 @@ export interface FileRoutesByTo {
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
   '/departments': typeof DepartmentsRoute
+  '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
@@ -169,6 +184,7 @@ export interface FileRoutesByTo {
   '/saved': typeof SavedRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
+  '/events/$id': typeof EventsIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
   '/org/$slug': typeof OrgSlugRouteWithChildren
@@ -181,6 +197,7 @@ export interface FileRoutesById {
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
   '/departments': typeof DepartmentsRoute
+  '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
@@ -192,6 +209,7 @@ export interface FileRoutesById {
   '/saved': typeof SavedRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
+  '/events/$id': typeof EventsIdRoute
   '/g/$slug': typeof GSlugRoute
   '/messages/$id': typeof MessagesIdRoute
   '/org/$slug': typeof OrgSlugRouteWithChildren
@@ -205,6 +223,7 @@ export interface FileRouteTypes {
     | '/advent-ai'
     | '/auth'
     | '/departments'
+    | '/events'
     | '/groups'
     | '/messages'
     | '/notifications'
@@ -216,6 +235,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/call/$room'
     | '/d/$id'
+    | '/events/$id'
     | '/g/$slug'
     | '/messages/$id'
     | '/org/$slug'
@@ -227,6 +247,7 @@ export interface FileRouteTypes {
     | '/advent-ai'
     | '/auth'
     | '/departments'
+    | '/events'
     | '/groups'
     | '/messages'
     | '/notifications'
@@ -238,6 +259,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/call/$room'
     | '/d/$id'
+    | '/events/$id'
     | '/g/$slug'
     | '/messages/$id'
     | '/org/$slug'
@@ -249,6 +271,7 @@ export interface FileRouteTypes {
     | '/advent-ai'
     | '/auth'
     | '/departments'
+    | '/events'
     | '/groups'
     | '/messages'
     | '/notifications'
@@ -260,6 +283,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/call/$room'
     | '/d/$id'
+    | '/events/$id'
     | '/g/$slug'
     | '/messages/$id'
     | '/org/$slug'
@@ -272,6 +296,7 @@ export interface RootRouteChildren {
   AdventAiRoute: typeof AdventAiRoute
   AuthRoute: typeof AuthRoute
   DepartmentsRoute: typeof DepartmentsRoute
+  EventsRoute: typeof EventsRouteWithChildren
   GroupsRoute: typeof GroupsRoute
   MessagesRoute: typeof MessagesRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
@@ -353,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/departments': {
       id: '/departments'
       path: '/departments'
@@ -409,6 +441,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/events/$id': {
+      id: '/events/$id'
+      path: '/$id'
+      fullPath: '/events/$id'
+      preLoaderRoute: typeof EventsIdRouteImport
+      parentRoute: typeof EventsRoute
+    }
     '/d/$id': {
       id: '/d/$id'
       path: '/d/$id'
@@ -432,6 +471,17 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface EventsRouteChildren {
+  EventsIdRoute: typeof EventsIdRoute
+}
+
+const EventsRouteChildren: EventsRouteChildren = {
+  EventsIdRoute: EventsIdRoute,
+}
+
+const EventsRouteWithChildren =
+  EventsRoute._addFileChildren(EventsRouteChildren)
 
 interface MessagesRouteChildren {
   MessagesIdRoute: typeof MessagesIdRoute
@@ -461,6 +511,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdventAiRoute: AdventAiRoute,
   AuthRoute: AuthRoute,
   DepartmentsRoute: DepartmentsRoute,
+  EventsRoute: EventsRouteWithChildren,
   GroupsRoute: GroupsRoute,
   MessagesRoute: MessagesRouteWithChildren,
   NotificationsRoute: NotificationsRoute,

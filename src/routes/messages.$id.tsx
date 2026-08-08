@@ -1,8 +1,9 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
 import { Avatar } from "@/components/Avatar";
+import { usePresence } from "@/lib/usePresence";
 import { ArrowLeft, Send, Phone, Video, ImagePlus, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -29,6 +30,10 @@ function ChatThread() {
   const navigate = useNavigate();
   const [me, setMe] = useState<string | null>(null);
   const [title, setTitle] = useState("Chat");
+  const [kind, setKind] = useState<string>("dm");
+  const [otherId, setOtherId] = useState<string | null>(null);
+  const [otherAvatar, setOtherAvatar] = useState<string | null>(null);
+  const [otherReadAt, setOtherReadAt] = useState<string | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [senders, setSenders] = useState<Map<string, Sender>>(new Map());
   const [text, setText] = useState("");
@@ -37,31 +42,63 @@ function ChatThread() {
   const [pending, setPending] = useState<{ file: File; preview: string; kind: "image" | "video" } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const { isOnline } = usePresence(me);
+
+  const markRead = useCallback(async (uid: string) => {
+    await supabase
+      .from("conversation_members")
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .update({ last_read_at: new Date().toISOString() } as any)
+      .eq("conversation_id", id)
+      .eq("user_id", uid);
+  }, [id]);
+
+  const refreshReceipts = useCallback(async (uid: string) => {
+    const { data } = await supabase
+      .from("conversation_members")
+      .select("user_id, last_read_at")
+      .eq("conversation_id", id)
+      .neq("user_id", uid);
+    const rows = (data ?? []) as Array<{ user_id: string; last_read_at: string }>;
+    if (!rows.length) return;
+    const newest = rows.map((r) => r.last_read_at).sort().pop() ?? null;
+    setOtherReadAt(newest);
+  }, [id]);
 
   useEffect(() => {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) { navigate({ to: "/auth" }); return; }
-      setMe(u.user.id);
+      const uid = u.user.id;
+      setMe(uid);
 
       const { data: conv } = await supabase.from("conversations").select("id, kind, title").eq("id", id).maybeSingle();
       if (!conv) { navigate({ to: "/messages" }); return; }
+      setKind(conv.kind);
       if (conv.kind === "dm") {
-        const { data: others } = await supabase.from("conversation_members").select("user_id").eq("conversation_id", id).neq("user_id", u.user.id);
+        const { data: others } = await supabase.from("conversation_members").select("user_id").eq("conversation_id", id).neq("user_id", uid);
         const oid = others?.[0]?.user_id;
         if (oid) {
-          const { data: p } = await supabase.from("profiles").select("display_name").eq("id", oid).maybeSingle();
+          setOtherId(oid);
+          const { data: p } = await supabase.from("profiles").select("display_name, avatar_url").eq("id", oid).maybeSingle();
           setTitle(p?.display_name ?? "Member");
+          setOtherAvatar(p?.avatar_url ?? null);
         }
       } else setTitle(conv.title ?? "Group chat");
 
       await loadMessages();
+      await markRead(uid);
+      await refreshReceipts(uid);
 
       const ch = supabase.channel(`msg-${id}-${crypto.randomUUID()}`)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${id}` }, (payload) => {
           const msg = payload.new as Msg;
           setMessages((prev) => prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]);
           void hydrateSenders([msg.sender_id]);
+          void markRead(uid);
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "conversation_members", filter: `conversation_id=eq.${id}` }, () => {
+          void refreshReceipts(uid);
         })
         .subscribe();
       return () => { supabase.removeChannel(ch); };
@@ -148,25 +185,30 @@ function ChatThread() {
     <AppLayout fullBleed>
       <div className="flex h-[calc(100dvh-7.5rem)] flex-col bg-background">
         {/* Instagram-style header */}
-        <div className="flex items-center gap-3 bg-background/80 px-2 py-2 backdrop-blur-xl">
-          <Link to="/messages" className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent">
+        <div className="flex items-center gap-2 bg-background/80 px-1.5 py-1 backdrop-blur-xl">
+          <Link to="/messages" className="grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-accent">
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <Avatar name={title} seed={id} size="sm" />
-          <p className="flex-1 truncate text-[15px] font-semibold">{title}</p>
+          <Avatar src={otherAvatar} name={title} seed={otherId ?? id} size="sm" online={kind === "dm" && isOnline(otherId)} />
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate text-[14px] font-semibold">{title}</p>
+            {kind === "dm" && (
+              <p className="truncate text-[10px] text-muted-foreground">{isOnline(otherId) ? "Active now" : "Offline"}</p>
+            )}
+          </div>
           <button
             aria-label="Voice call"
             onClick={() => navigate({ to: "/call/$room", params: { room: `an-${id}` } })}
-            className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-accent"
           >
-            <Phone className="h-5 w-5" />
+            <Phone className="h-[18px] w-[18px]" />
           </button>
           <button
             aria-label="Video call"
             onClick={() => navigate({ to: "/call/$room", params: { room: `an-${id}` } })}
-            className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-accent"
           >
-            <Video className="h-5 w-5" />
+            <Video className="h-[18px] w-[18px]" />
           </button>
         </div>
 
@@ -201,6 +243,11 @@ function ChatThread() {
                     >
                       <p className="whitespace-pre-wrap break-words">{m.body}</p>
                     </div>
+                  )}
+                  {mine && i === messages.length - 1 && (
+                    <span className="px-2 text-[10px] text-muted-foreground">
+                      {otherReadAt && new Date(otherReadAt) >= new Date(m.created_at) ? "Seen" : "Delivered"}
+                    </span>
                   )}
                 </div>
               </div>

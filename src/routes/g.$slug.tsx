@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Lock, Globe2, MessageSquare, UserPlus, Settings as SettingsIcon } from "lucide-react";
 import { EntityHeader } from "@/components/EntityHeader";
+import { Avatar } from "@/components/Avatar";
+import { usePresence } from "@/lib/usePresence";
 import { Composer } from "@/components/Composer";
 import { PostCard, type FeedPost } from "@/components/PostCard";
 import { toast } from "sonner";
@@ -15,6 +17,8 @@ export const Route = createFileRoute("/g/$slug")({
   head: ({ params }) => ({ meta: [{ title: `${params.slug} — Group` }] }),
   component: GroupPage,
 });
+
+type Member = { user_id: string; role: string; display_name: string; username: string; avatar_url: string | null };
 
 type Group = { id: string; name: string; slug: string; description: string | null; privacy: "public" | "private"; members_can_invite: boolean; members_can_edit_art: boolean; avatar_url: string | null; cover_url: string | null };
 
@@ -25,10 +29,12 @@ function GroupPage() {
   const [group, setGroup] = useState<Group | null>(null);
   const [isMember, setIsMember] = useState(false);
   const [memberCount, setMemberCount] = useState(0);
+  const [members, setMembers] = useState<Member[]>([]);
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [myRole, setMyRole] = useState<string | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteQ, setInviteQ] = useState("");
+  const { isOnline } = usePresence(me);
   const [people, setPeople] = useState<Array<{ id: string; display_name: string; username: string }>>([]);
 
   const loadPosts = useCallback(async (gid: string) => {
@@ -57,6 +63,18 @@ function GroupPage() {
       const mine = ml.find((m) => m.user_id === u.user!.id);
       setIsMember(!!mine);
       setMyRole(mine?.role ?? null);
+      const memberIds = ml.map((m) => m.user_id);
+      if (memberIds.length) {
+        const { data: mp } = await supabase.from("profiles").select("id, display_name, username, avatar_url").in("id", memberIds);
+        const pmap = new Map((mp ?? []).map((p) => [p.id, p]));
+        setMembers(ml.map((m) => ({
+          user_id: m.user_id,
+          role: m.role,
+          display_name: pmap.get(m.user_id)?.display_name ?? "Member",
+          username: pmap.get(m.user_id)?.username ?? "",
+          avatar_url: pmap.get(m.user_id)?.avatar_url ?? null,
+        })));
+      }
       if (g.privacy === "public" || mine) {
         loadPosts(g.id);
       }
@@ -181,6 +199,21 @@ function GroupPage() {
             </div>
           </Card>
         )}
+
+        <Card className="space-y-2 p-3">
+          <p className="text-sm font-semibold">Members · {memberCount}</p>
+          <div className="flex flex-wrap gap-3">
+            {members.map((m) => (
+              <Link key={m.user_id} to="/u/$username" params={{ username: m.username }} className="w-16 text-center">
+                <Avatar src={m.avatar_url} name={m.display_name} seed={m.user_id} size="md" online={isOnline(m.user_id)} />
+                <p className="truncate text-[10px] font-medium">{m.display_name}</p>
+                {(m.role === "owner" || m.role === "admin") && (
+                  <p className="text-[9px] font-semibold uppercase text-primary">{m.role}</p>
+                )}
+              </Link>
+            ))}
+          </div>
+        </Card>
 
         {canPost && me && <Composer userId={me} churchId={null} groupId={group.id} onPosted={() => loadPosts(group.id)} />}
 
