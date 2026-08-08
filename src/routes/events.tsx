@@ -139,7 +139,7 @@ function EventsHub() {
       <div className="space-y-4 px-3 sm:px-0">
         <div className="flex items-center gap-2">
           <h1 className="text-xl font-bold tracking-tight">Events</h1>
-          {leaderOrgs.length > 0 && (
+          {(
             <Button size="sm" className="ml-auto rounded-full grad-brand text-white" onClick={() => setCreating(true)}>
               <CalendarPlus className="mr-1 h-4 w-4" /> Create
             </Button>
@@ -336,6 +336,7 @@ function CreateEventSheet({
         <div className="space-y-3">
           <label className="block text-xs font-semibold text-muted-foreground">Organizing body
             <select value={orgId} onChange={(e) => setOrgId(e.target.value)} className="mt-1 w-full rounded-xl bg-muted px-3 py-2 text-sm outline-none">
+              <option value="">Personal / public event</option>
               {orgs.map((o) => <option key={o.id} value={o.id}>{o.name} · {o.kind}</option>)}
             </select>
           </label>
