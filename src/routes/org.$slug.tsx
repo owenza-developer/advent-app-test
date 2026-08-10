@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { UserPlus } from "lucide-react";
 import { EntityHeader } from "@/components/EntityHeader";
 import { toast } from "sonner";
+import { OfficialBadge } from "@/components/OfficialBadge";
+import { kindLabel } from "@/lib/official";
+
 
 export const Route = createFileRoute("/org/$slug")({
   head: ({ params }) => ({ meta: [{ title: `${params.slug} — Organization` }] }),
