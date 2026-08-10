@@ -13,8 +13,14 @@ export const Route = createFileRoute("/org/$slug")({
   component: OrgPage,
 });
 
-type Org = { id: string; kind: string; name: string; slug: string; description: string | null; owner_id: string | null; privacy: string; avatar_url: string | null; cover_url: string | null };
-type Member = { user_id: string; role: string };
+type Org = {
+  id: string; kind: string; name: string; slug: string; description: string | null; owner_id: string | null;
+  privacy: string; avatar_url: string | null; cover_url: string | null;
+  is_official: boolean; official_status: string; contact_email: string | null; contact_phone: string | null;
+  website: string | null; parent_id: string | null;
+};
+type Member = { user_id: string; role: string; title: string | null };
+type Crumb = { id: string; name: string; slug: string; kind: string };
 
 function OrgPage() {
   const { slug } = Route.useParams();
@@ -24,21 +30,37 @@ function OrgPage() {
   const [members, setMembers] = useState<Member[]>([]);
   const [myRole, setMyRole] = useState<string | null>(null);
   const [requested, setRequested] = useState(false);
+  const [chain, setChain] = useState<Crumb[]>([]);
 
   const load = useCallback(async (uid: string) => {
-    const { data: o } = await supabase.from("organizations").select("id, kind, name, slug, description, owner_id, privacy, avatar_url, cover_url").eq("slug", slug).maybeSingle();
+    const { data: o } = await supabase
+      .from("organizations")
+      .select("id, kind, name, slug, description, owner_id, privacy, avatar_url, cover_url, is_official, official_status, contact_email, contact_phone, website, parent_id")
+      .eq("slug", slug).maybeSingle();
     if (!o) return;
-    setOrg(o as Org);
-    const { data: m } = await supabase.from("organization_members").select("user_id, role").eq("org_id", o.id);
-    const list = (m ?? []) as Member[];
+    const orgRow = o as unknown as Org;
+    setOrg(orgRow);
+    const { data: m } = await supabase.from("organization_members").select("user_id, role, title").eq("org_id", orgRow.id);
+    const list = (m ?? []) as unknown as Member[];
     setMembers(list);
     const mine = list.find((x) => x.user_id === uid);
     setMyRole(mine?.role ?? null);
     if (!mine) {
-      const { data: r } = await supabase.from("join_requests").select("id").eq("org_id", o.id).eq("user_id", uid).eq("status", "pending").maybeSingle();
+      const { data: r } = await supabase.from("join_requests").select("id").eq("org_id", orgRow.id).eq("user_id", uid).eq("status", "pending").maybeSingle();
       setRequested(!!r);
     }
+    // walk up the Adventist hierarchy
+    const crumbs: Crumb[] = [];
+    let parent = orgRow.parent_id;
+    for (let i = 0; i < 6 && parent; i++) {
+      const { data: p } = await supabase.from("organizations").select("id, name, slug, kind, parent_id").eq("id", parent).maybeSingle();
+      if (!p) break;
+      crumbs.unshift({ id: p.id, name: p.name, slug: p.slug, kind: p.kind });
+      parent = (p as { parent_id: string | null }).parent_id;
+    }
+    setChain(crumbs);
   }, [slug]);
+
 
   useEffect(() => {
     (async () => {

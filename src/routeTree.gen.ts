@@ -15,6 +15,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PeopleRouteImport } from './routes/people'
 import { Route as OrganizationsRouteImport } from './routes/organizations'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as OfficialRouteImport } from './routes/official'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as GroupsRouteImport } from './routes/groups'
@@ -22,6 +23,7 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as DepartmentsRouteImport } from './routes/departments'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdventAiRouteImport } from './routes/advent-ai'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as OrgSlugRouteImport } from './routes/org.$slug'
@@ -62,6 +64,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OfficialRoute = OfficialRouteImport.update({
+  id: '/official',
+  path: '/official',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
@@ -95,6 +102,11 @@ const AuthRoute = AuthRouteImport.update({
 const AdventAiRoute = AdventAiRouteImport.update({
   id: '/advent-ai',
   path: '/advent-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -145,6 +157,7 @@ const OrgSlugDashboardRoute = OrgSlugDashboardRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
   '/departments': typeof DepartmentsRoute
@@ -152,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/groups': typeof GroupsRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
+  '/official': typeof OfficialRoute
   '/onboarding': typeof OnboardingRoute
   '/organizations': typeof OrganizationsRoute
   '/people': typeof PeopleRoute
@@ -169,6 +183,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
   '/departments': typeof DepartmentsRoute
@@ -176,6 +191,7 @@ export interface FileRoutesByTo {
   '/groups': typeof GroupsRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
+  '/official': typeof OfficialRoute
   '/onboarding': typeof OnboardingRoute
   '/organizations': typeof OrganizationsRoute
   '/people': typeof PeopleRoute
@@ -194,6 +210,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
   '/departments': typeof DepartmentsRoute
@@ -201,6 +218,7 @@ export interface FileRoutesById {
   '/groups': typeof GroupsRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
+  '/official': typeof OfficialRoute
   '/onboarding': typeof OnboardingRoute
   '/organizations': typeof OrganizationsRoute
   '/people': typeof PeopleRoute
@@ -220,6 +238,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/advent-ai'
     | '/auth'
     | '/departments'
@@ -227,6 +246,7 @@ export interface FileRouteTypes {
     | '/groups'
     | '/messages'
     | '/notifications'
+    | '/official'
     | '/onboarding'
     | '/organizations'
     | '/people'
@@ -244,6 +264,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/advent-ai'
     | '/auth'
     | '/departments'
@@ -251,6 +272,7 @@ export interface FileRouteTypes {
     | '/groups'
     | '/messages'
     | '/notifications'
+    | '/official'
     | '/onboarding'
     | '/organizations'
     | '/people'
@@ -268,6 +290,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/advent-ai'
     | '/auth'
     | '/departments'
@@ -275,6 +298,7 @@ export interface FileRouteTypes {
     | '/groups'
     | '/messages'
     | '/notifications'
+    | '/official'
     | '/onboarding'
     | '/organizations'
     | '/people'
@@ -293,6 +317,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   AdventAiRoute: typeof AdventAiRoute
   AuthRoute: typeof AuthRoute
   DepartmentsRoute: typeof DepartmentsRoute
@@ -300,6 +325,7 @@ export interface RootRouteChildren {
   GroupsRoute: typeof GroupsRoute
   MessagesRoute: typeof MessagesRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
+  OfficialRoute: typeof OfficialRoute
   OnboardingRoute: typeof OnboardingRoute
   OrganizationsRoute: typeof OrganizationsRoute
   PeopleRoute: typeof PeopleRoute
@@ -357,6 +383,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/official': {
+      id: '/official'
+      path: '/official'
+      fullPath: '/official'
+      preLoaderRoute: typeof OfficialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/notifications': {
       id: '/notifications'
       path: '/notifications'
@@ -404,6 +437,13 @@ declare module '@tanstack/react-router' {
       path: '/advent-ai'
       fullPath: '/advent-ai'
       preLoaderRoute: typeof AdventAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -508,6 +548,7 @@ const OrgSlugRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   AdventAiRoute: AdventAiRoute,
   AuthRoute: AuthRoute,
   DepartmentsRoute: DepartmentsRoute,
@@ -515,6 +556,7 @@ const rootRouteChildren: RootRouteChildren = {
   GroupsRoute: GroupsRoute,
   MessagesRoute: MessagesRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
+  OfficialRoute: OfficialRoute,
   OnboardingRoute: OnboardingRoute,
   OrganizationsRoute: OrganizationsRoute,
   PeopleRoute: PeopleRoute,
@@ -530,13 +572,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

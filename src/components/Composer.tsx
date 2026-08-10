@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ImagePlus, Video, X, Film } from "lucide-react";
+import { useManagedOrgs } from "@/lib/official";
 
 type Scope = "public" | "church" | "department";
 type Dept = { id: string; name: string };
@@ -22,6 +23,9 @@ export function Composer({ userId, churchId, onPosted, reelMode = false, groupId
   const [departments, setDepartments] = useState<Dept[]>([]);
   const [isReel, setIsReel] = useState(reelMode);
   const [busy, setBusy] = useState(false);
+  const managedOrgs = useManagedOrgs(userId);
+  const [asOrg, setAsOrg] = useState<string>("me");
+
 
   useEffect(() => {
     supabase.from("user_departments").select("department_id, departments(id, name)").eq("user_id", userId)
@@ -64,6 +68,8 @@ export function Composer({ userId, churchId, onPosted, reelMode = false, groupId
         church_id: !groupId && scope === "church" ? churchId : null,
         department_id: !groupId && scope === "department" ? departmentId : null,
         group_id: groupId,
+        org_id: asOrg !== "me" ? asOrg : null,
+        posted_as_org: asOrg !== "me",
       };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { error } = await (supabase.from("posts") as any).insert(row);
@@ -77,13 +83,27 @@ export function Composer({ userId, churchId, onPosted, reelMode = false, groupId
     } finally { setBusy(false); }
   }
 
+
   return (
     <Card className="p-3">
+      {managedOrgs.length > 0 && !groupId && (
+        <div className="mb-2 flex items-center gap-2">
+          <span className="text-xs font-semibold text-muted-foreground">Publish as</span>
+          <Select value={asOrg} onValueChange={setAsOrg}>
+            <SelectTrigger className="h-8 w-[190px] text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="me">Myself</SelectItem>
+              {managedOrgs.map((o) => <SelectItem key={o.id} value={o.id}>✅ {o.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
       <Textarea
         placeholder={reelMode ? "Caption your reel…" : "Share an encouragement, photo, video, or testimony…"}
         value={content} onChange={(e) => setContent(e.target.value)} rows={3}
         className="border-0 shadow-none focus-visible:ring-0 resize-none p-2"
       />
+
       {preview && (
         <div className="relative mt-2">
           {fileKind === "video"
