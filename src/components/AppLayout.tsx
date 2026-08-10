@@ -2,12 +2,16 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Home, LogOut, User as UserIcon, Sun, Moon, MonitorSmartphone, Sparkles, Film,
   Bookmark, MessageSquare, Users as UsersIcon, Building2, MoreHorizontal, Search, CalendarDays,
+  BadgeCheck, ShieldCheck,
 } from "lucide-react";
+
 import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSabbath } from "@/lib/useSabbath";
 import { useTheme } from "@/lib/useTheme";
 import { usePresence } from "@/lib/usePresence";
+import { usePlatformRole } from "@/lib/official";
+
 import { NotificationsBell } from "@/components/NotificationsBell";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
@@ -28,6 +32,8 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
     return () => sub.subscription.unsubscribe();
   }, []);
   usePresence(uid);
+  const { isPlatformAdmin } = usePlatformRole(uid);
+
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -85,6 +91,17 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
                   <UsersIcon className="mr-2 h-4 w-4" /> People
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
+                <DropdownMenuLabel>Official</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => navigate({ to: "/official" })}>
+                  <BadgeCheck className="mr-2 h-4 w-4" /> Official account request
+                </DropdownMenuItem>
+                {isPlatformAdmin && (
+                  <DropdownMenuItem onClick={() => navigate({ to: "/admin" })}>
+                    <ShieldCheck className="mr-2 h-4 w-4 text-amber-500" /> Admin dashboard
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+
                 <DropdownMenuItem onClick={cycle}>
                   <ThemeIcon className="mr-2 h-4 w-4" />
                   Theme: {mode.charAt(0).toUpperCase() + mode.slice(1)}

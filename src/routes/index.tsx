@@ -49,23 +49,35 @@ function Index() {
     setLoading(true);
     const { data: raw } = await supabase
       .from("posts")
-      .select("id, author_id, content, image_url, video_url, is_reel, scope, created_at")
+      .select("id, author_id, content, image_url, video_url, is_reel, scope, created_at, org_id, posted_as_org")
       .is("group_id", null)
       .order("created_at", { ascending: false })
       .limit(50);
-    const list = (raw ?? []) as Omit<FeedPost, "profile">[];
+    const list = (raw ?? []) as unknown as (Omit<FeedPost, "profile" | "org"> & { org_id: string | null })[];
     const authorIds = Array.from(new Set(list.map((p) => p.author_id)));
     let profilesMap = new Map<string, ProfileLite>();
     if (authorIds.length) {
       const { data: profs } = await supabase.from("profiles").select("id, display_name, username, avatar_url").in("id", authorIds);
       profilesMap = new Map((profs ?? []).map((p) => [p.id, p as ProfileLite]));
     }
+    const orgIds = Array.from(new Set(list.map((p) => p.org_id).filter((x): x is string => !!x)));
+    let orgMap = new Map<string, NonNullable<FeedPost["org"]>>();
+    if (orgIds.length) {
+      const { data: orgRows } = await supabase
+        .from("organizations").select("id, name, slug, avatar_url, is_official").in("id", orgIds);
+      orgMap = new Map(((orgRows ?? []) as unknown as NonNullable<FeedPost["org"]>[]).map((o) => [o.id, o]));
+    }
     const merged: FeedPost[] = list.map((p) => {
       const pr = profilesMap.get(p.author_id);
-      return { ...p, profile: pr ? { display_name: pr.display_name, username: pr.username, avatar_url: pr.avatar_url } : null };
+      return {
+        ...p,
+        org: p.org_id ? orgMap.get(p.org_id) ?? null : null,
+        profile: pr ? { display_name: pr.display_name, username: pr.username, avatar_url: pr.avatar_url } : null,
+      };
     });
     if (mounted.current) { setPosts(merged); setLoading(false); }
   }, []);
+
 
   useEffect(() => { if (userId) loadPosts(); }, [userId, loadPosts]);
 

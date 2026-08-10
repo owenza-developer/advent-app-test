@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Avatar } from "@/components/Avatar";
 import { usePresence } from "@/lib/usePresence";
+import { OfficialBadge } from "@/components/OfficialBadge";
+
 
 export type FeedPost = {
   id: string;
@@ -15,8 +17,11 @@ export type FeedPost = {
   is_reel?: boolean;
   scope: "public" | "church" | "department";
   created_at: string;
+  posted_as_org?: boolean | null;
+  org?: { id: string; name: string; slug: string; avatar_url: string | null; is_official: boolean } | null;
   profile?: { display_name: string; username?: string; avatar_url: string | null } | null;
 };
+
 
 type Comment = {
   id: string;
@@ -140,7 +145,10 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
   }
 
   const { isOnline } = usePresence(currentUserId);
-  const AvatarBox = (
+  const asOrg = !!post.posted_as_org && !!post.org;
+  const AvatarBox = asOrg ? (
+    <Avatar src={post.org?.avatar_url} name={post.org?.name} seed={post.org?.id} size="md" />
+  ) : (
     <Avatar
       src={post.profile?.avatar_url}
       name={post.profile?.display_name}
@@ -156,9 +164,16 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
     <article className="bg-card sm:rounded-2xl sm:soft-shadow">
       {/* header */}
       <div className="flex items-center gap-3 px-3 py-2.5">
-        {authorHref ? <Link to={authorHref}>{AvatarBox}</Link> : AvatarBox}
+        {asOrg ? (
+          <Link to="/org/$slug" params={{ slug: post.org!.slug }}>{AvatarBox}</Link>
+        ) : authorHref ? <Link to={authorHref}>{AvatarBox}</Link> : AvatarBox}
         <div className="min-w-0 flex-1 leading-tight">
-          {authorHref ? (
+          {asOrg ? (
+            <Link to="/org/$slug" params={{ slug: post.org!.slug }} className="flex items-center gap-1 truncate text-sm font-semibold hover:underline">
+              <span className="truncate">{post.org!.name}</span>
+              {post.org!.is_official && <OfficialBadge />}
+            </Link>
+          ) : authorHref ? (
             <Link to={authorHref} className="block truncate text-sm font-semibold hover:underline">
               {post.profile?.display_name ?? "Member"}
             </Link>
@@ -166,10 +181,10 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
             <span className="block truncate text-sm font-semibold">{post.profile?.display_name ?? "Member"}</span>
           )}
           <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-            <ScopeIcon scope={post.scope} /> {scopeLabel} · {timeAgo(post.created_at)}
+            {asOrg ? <>Official account · {timeAgo(post.created_at)}</> : <><ScopeIcon scope={post.scope} /> {scopeLabel} · {timeAgo(post.created_at)}</>}
           </span>
         </div>
-        {!isOwn && (
+        {!asOrg && !isOwn && (
           <button
             onClick={toggleFollow}
             className={`text-sm font-semibold ${following ? "text-muted-foreground" : "text-primary"}`}
@@ -178,6 +193,7 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
           </button>
         )}
       </div>
+
 
       {/* media — same frame for every post, fits phone and desktop */}
       {(post.image_url || post.video_url) && (
@@ -213,7 +229,7 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
         {likes > 0 && <p className="font-semibold">{likes} {likes === 1 ? "like" : "likes"}</p>}
         {post.content && (
           <p className="whitespace-pre-wrap">
-            <span className="mr-1.5 font-semibold">{post.profile?.username ?? post.profile?.display_name ?? "Member"}</span>
+            <span className="mr-1.5 font-semibold">{asOrg ? post.org!.name : (post.profile?.username ?? post.profile?.display_name ?? "Member")}</span>
             {post.content}
           </p>
         )}
