@@ -113,8 +113,11 @@ function OrgPage() {
           onChange={saveArt}
         >
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-semibold">{org.name}</h1>
-            <p className="text-xs uppercase text-muted-foreground">{org.kind}</p>
+            <h1 className="flex items-center gap-1.5 truncate text-xl font-semibold">
+              {org.name} {org.is_official && <OfficialBadge />}
+            </h1>
+            <p className="text-xs uppercase text-muted-foreground">{kindLabel(org.kind)}</p>
+            {org.is_official && <OfficialBadge withLabel className="mt-1" />}
           </div>
           {org.description && <p className="mt-2 text-sm">{org.description}</p>}
           <p className="mt-1 text-xs text-muted-foreground">{members.length} member{members.length === 1 ? "" : "s"}</p>
@@ -125,10 +128,43 @@ function OrgPage() {
             <Link to="/organizations"><Button variant="ghost">All organizations</Button></Link>
           </div>
         </EntityHeader>
+
+        {chain.length > 0 && (
+          <Card className="p-4">
+            <p className="font-semibold">Adventist structure</p>
+            <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+              {chain.map((c) => (
+                <span key={c.id}>
+                  <Link to="/org/$slug" params={{ slug: c.slug }} className="font-medium text-primary hover:underline">{c.name}</Link>
+                  <span className="mx-1">›</span>
+                </span>
+              ))}
+              <span className="font-medium text-foreground">{org.name}</span>
+            </p>
+          </Card>
+        )}
+
+        {(org.contact_email || org.contact_phone || org.website) && (
+          <Card className="space-y-1 p-4 text-sm">
+            <p className="font-semibold">Official contact</p>
+            {org.contact_email && <p className="text-muted-foreground">{org.contact_email}</p>}
+            {org.contact_phone && <p className="text-muted-foreground">{org.contact_phone}</p>}
+            {org.website && <a href={org.website} target="_blank" rel="noreferrer" className="font-medium text-primary">{org.website}</a>}
+          </Card>
+        )}
+
         <Card className="p-4">
           <p className="font-semibold">About</p>
-          <p className="mt-1 text-sm text-muted-foreground">Organization posts and events will appear here. Admins can manage members, post announcements, and configure settings from the dashboard.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {org.is_official
+              ? "This is a verified official account. Content published here is issued by the organization itself; the authorized administrator who published it is recorded internally for accountability."
+              : "Organization posts and events will appear here. Admins can manage members, post announcements, and configure settings from the dashboard."}
+          </p>
+          {!org.is_official && (
+            <Link to="/official" className="mt-2 inline-block text-xs font-semibold text-primary">Request official verification →</Link>
+          )}
         </Card>
+
       </div>
     </AppLayout>
   );
