@@ -435,6 +435,103 @@ export type Database = {
         }
         Relationships: []
       }
+      hymn_collections: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          language: string
+          language_name: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          language?: string
+          language_name?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          language?: string
+          language_name?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      hymn_favorites: {
+        Row: {
+          created_at: string
+          hymn_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          hymn_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          hymn_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hymn_favorites_hymn_id_fkey"
+            columns: ["hymn_id"]
+            isOneToOne: false
+            referencedRelation: "hymns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hymns: {
+        Row: {
+          author: string | null
+          collection_id: string
+          created_at: string
+          id: string
+          lyrics: string
+          number: number
+          title: string
+          tune: string | null
+        }
+        Insert: {
+          author?: string | null
+          collection_id: string
+          created_at?: string
+          id?: string
+          lyrics: string
+          number: number
+          title: string
+          tune?: string | null
+        }
+        Update: {
+          author?: string | null
+          collection_id?: string
+          created_at?: string
+          id?: string
+          lyrics?: string
+          number?: number
+          title?: string
+          tune?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hymns_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "hymn_collections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       join_requests: {
         Row: {
           created_at: string
@@ -1125,6 +1222,27 @@ export type Database = {
         }
         Relationships: []
       }
+      reading_positions: {
+        Row: {
+          kind: string
+          ref: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          kind: string
+          ref?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          kind?: string
+          ref?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       saved_posts: {
         Row: {
           created_at: string
@@ -1150,6 +1268,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      saved_verses: {
+        Row: {
+          book_id: number
+          book_name: string
+          chapter: number
+          created_at: string
+          id: string
+          note: string | null
+          text: string
+          translation: string
+          updated_at: string
+          user_id: string
+          verse_end: number | null
+          verse_start: number
+        }
+        Insert: {
+          book_id: number
+          book_name: string
+          chapter: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          text: string
+          translation?: string
+          updated_at?: string
+          user_id: string
+          verse_end?: number | null
+          verse_start: number
+        }
+        Update: {
+          book_id?: number
+          book_name?: string
+          chapter?: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          text?: string
+          translation?: string
+          updated_at?: string
+          user_id?: string
+          verse_end?: number | null
+          verse_start?: number
+        }
+        Relationships: []
       }
       stations: {
         Row: {
