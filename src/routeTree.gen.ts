@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PeopleRouteImport } from './routes/people'
@@ -18,9 +19,11 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as OfficialRouteImport } from './routes/official'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as HymnsRouteImport } from './routes/hymns'
 import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as DepartmentsRouteImport } from './routes/departments'
+import { Route as BibleRouteImport } from './routes/bible'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdventAiRouteImport } from './routes/advent-ai'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -37,6 +40,11 @@ import { Route as OrgSlugDashboardRouteImport } from './routes/org.$slug.dashboa
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
   path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReelsRoute = ReelsRouteImport.update({
@@ -79,6 +87,11 @@ const MessagesRoute = MessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HymnsRoute = HymnsRouteImport.update({
+  id: '/hymns',
+  path: '/hymns',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GroupsRoute = GroupsRouteImport.update({
   id: '/groups',
   path: '/groups',
@@ -92,6 +105,11 @@ const EventsRoute = EventsRouteImport.update({
 const DepartmentsRoute = DepartmentsRouteImport.update({
   id: '/departments',
   path: '/departments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BibleRoute = BibleRouteImport.update({
+  id: '/bible',
+  path: '/bible',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -160,9 +178,11 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
+  '/bible': typeof BibleRoute
   '/departments': typeof DepartmentsRoute
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
+  '/hymns': typeof HymnsRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/official': typeof OfficialRoute
@@ -171,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/people': typeof PeopleRoute
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
+  '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
@@ -186,9 +207,11 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
+  '/bible': typeof BibleRoute
   '/departments': typeof DepartmentsRoute
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
+  '/hymns': typeof HymnsRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/official': typeof OfficialRoute
@@ -197,6 +220,7 @@ export interface FileRoutesByTo {
   '/people': typeof PeopleRoute
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
+  '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
@@ -213,9 +237,11 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
+  '/bible': typeof BibleRoute
   '/departments': typeof DepartmentsRoute
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
+  '/hymns': typeof HymnsRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/official': typeof OfficialRoute
@@ -224,6 +250,7 @@ export interface FileRoutesById {
   '/people': typeof PeopleRoute
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
+  '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
@@ -241,9 +268,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advent-ai'
     | '/auth'
+    | '/bible'
     | '/departments'
     | '/events'
     | '/groups'
+    | '/hymns'
     | '/messages'
     | '/notifications'
     | '/official'
@@ -252,6 +281,7 @@ export interface FileRouteTypes {
     | '/people'
     | '/profile'
     | '/reels'
+    | '/resources'
     | '/saved'
     | '/call/$room'
     | '/d/$id'
@@ -267,9 +297,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advent-ai'
     | '/auth'
+    | '/bible'
     | '/departments'
     | '/events'
     | '/groups'
+    | '/hymns'
     | '/messages'
     | '/notifications'
     | '/official'
@@ -278,6 +310,7 @@ export interface FileRouteTypes {
     | '/people'
     | '/profile'
     | '/reels'
+    | '/resources'
     | '/saved'
     | '/call/$room'
     | '/d/$id'
@@ -293,9 +326,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advent-ai'
     | '/auth'
+    | '/bible'
     | '/departments'
     | '/events'
     | '/groups'
+    | '/hymns'
     | '/messages'
     | '/notifications'
     | '/official'
@@ -304,6 +339,7 @@ export interface FileRouteTypes {
     | '/people'
     | '/profile'
     | '/reels'
+    | '/resources'
     | '/saved'
     | '/call/$room'
     | '/d/$id'
@@ -320,9 +356,11 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AdventAiRoute: typeof AdventAiRoute
   AuthRoute: typeof AuthRoute
+  BibleRoute: typeof BibleRoute
   DepartmentsRoute: typeof DepartmentsRoute
   EventsRoute: typeof EventsRouteWithChildren
   GroupsRoute: typeof GroupsRoute
+  HymnsRoute: typeof HymnsRoute
   MessagesRoute: typeof MessagesRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
   OfficialRoute: typeof OfficialRoute
@@ -331,6 +369,7 @@ export interface RootRouteChildren {
   PeopleRoute: typeof PeopleRoute
   ProfileRoute: typeof ProfileRoute
   ReelsRoute: typeof ReelsRoute
+  ResourcesRoute: typeof ResourcesRoute
   SavedRoute: typeof SavedRoute
   CallRoomRoute: typeof CallRoomRoute
   DIdRoute: typeof DIdRoute
@@ -346,6 +385,13 @@ declare module '@tanstack/react-router' {
       path: '/saved'
       fullPath: '/saved'
       preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reels': {
@@ -404,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hymns': {
+      id: '/hymns'
+      path: '/hymns'
+      fullPath: '/hymns'
+      preLoaderRoute: typeof HymnsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/groups': {
       id: '/groups'
       path: '/groups'
@@ -423,6 +476,13 @@ declare module '@tanstack/react-router' {
       path: '/departments'
       fullPath: '/departments'
       preLoaderRoute: typeof DepartmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bible': {
+      id: '/bible'
+      path: '/bible'
+      fullPath: '/bible'
+      preLoaderRoute: typeof BibleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -551,9 +611,11 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AdventAiRoute: AdventAiRoute,
   AuthRoute: AuthRoute,
+  BibleRoute: BibleRoute,
   DepartmentsRoute: DepartmentsRoute,
   EventsRoute: EventsRouteWithChildren,
   GroupsRoute: GroupsRoute,
+  HymnsRoute: HymnsRoute,
   MessagesRoute: MessagesRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
   OfficialRoute: OfficialRoute,
@@ -562,6 +624,7 @@ const rootRouteChildren: RootRouteChildren = {
   PeopleRoute: PeopleRoute,
   ProfileRoute: ProfileRoute,
   ReelsRoute: ReelsRoute,
+  ResourcesRoute: ResourcesRoute,
   SavedRoute: SavedRoute,
   CallRoomRoute: CallRoomRoute,
   DIdRoute: DIdRoute,
