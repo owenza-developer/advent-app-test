@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PeopleRouteImport } from './routes/people'
@@ -37,6 +38,11 @@ import { Route as OrgSlugDashboardRouteImport } from './routes/org.$slug.dashboa
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
   path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReelsRoute = ReelsRouteImport.update({
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/people': typeof PeopleRoute
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
+  '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/people': typeof PeopleRoute
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
+  '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/people': typeof PeopleRoute
   '/profile': typeof ProfileRoute
   '/reels': typeof ReelsRoute
+  '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/people'
     | '/profile'
     | '/reels'
+    | '/resources'
     | '/saved'
     | '/call/$room'
     | '/d/$id'
@@ -278,6 +288,7 @@ export interface FileRouteTypes {
     | '/people'
     | '/profile'
     | '/reels'
+    | '/resources'
     | '/saved'
     | '/call/$room'
     | '/d/$id'
@@ -304,6 +315,7 @@ export interface FileRouteTypes {
     | '/people'
     | '/profile'
     | '/reels'
+    | '/resources'
     | '/saved'
     | '/call/$room'
     | '/d/$id'
@@ -331,6 +343,7 @@ export interface RootRouteChildren {
   PeopleRoute: typeof PeopleRoute
   ProfileRoute: typeof ProfileRoute
   ReelsRoute: typeof ReelsRoute
+  ResourcesRoute: typeof ResourcesRoute
   SavedRoute: typeof SavedRoute
   CallRoomRoute: typeof CallRoomRoute
   DIdRoute: typeof DIdRoute
@@ -346,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/saved'
       fullPath: '/saved'
       preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reels': {
@@ -562,6 +582,7 @@ const rootRouteChildren: RootRouteChildren = {
   PeopleRoute: PeopleRoute,
   ProfileRoute: ProfileRoute,
   ReelsRoute: ReelsRoute,
+  ResourcesRoute: ResourcesRoute,
   SavedRoute: SavedRoute,
   CallRoomRoute: CallRoomRoute,
   DIdRoute: DIdRoute,
