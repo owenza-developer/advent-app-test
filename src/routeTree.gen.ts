@@ -22,6 +22,7 @@ import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as DepartmentsRouteImport } from './routes/departments'
+import { Route as BibleRouteImport } from './routes/bible'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdventAiRouteImport } from './routes/advent-ai'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -100,6 +101,11 @@ const DepartmentsRoute = DepartmentsRouteImport.update({
   path: '/departments',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BibleRoute = BibleRouteImport.update({
+  id: '/bible',
+  path: '/bible',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
+  '/bible': typeof BibleRoute
   '/departments': typeof DepartmentsRoute
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
@@ -193,6 +200,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
+  '/bible': typeof BibleRoute
   '/departments': typeof DepartmentsRoute
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
@@ -221,6 +229,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
   '/auth': typeof AuthRoute
+  '/bible': typeof BibleRoute
   '/departments': typeof DepartmentsRoute
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advent-ai'
     | '/auth'
+    | '/bible'
     | '/departments'
     | '/events'
     | '/groups'
@@ -277,6 +287,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advent-ai'
     | '/auth'
+    | '/bible'
     | '/departments'
     | '/events'
     | '/groups'
@@ -304,6 +315,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advent-ai'
     | '/auth'
+    | '/bible'
     | '/departments'
     | '/events'
     | '/groups'
@@ -332,6 +344,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AdventAiRoute: typeof AdventAiRoute
   AuthRoute: typeof AuthRoute
+  BibleRoute: typeof BibleRoute
   DepartmentsRoute: typeof DepartmentsRoute
   EventsRoute: typeof EventsRouteWithChildren
   GroupsRoute: typeof GroupsRoute
@@ -443,6 +456,13 @@ declare module '@tanstack/react-router' {
       path: '/departments'
       fullPath: '/departments'
       preLoaderRoute: typeof DepartmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bible': {
+      id: '/bible'
+      path: '/bible'
+      fullPath: '/bible'
+      preLoaderRoute: typeof BibleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -571,6 +591,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AdventAiRoute: AdventAiRoute,
   AuthRoute: AuthRoute,
+  BibleRoute: BibleRoute,
   DepartmentsRoute: DepartmentsRoute,
   EventsRoute: EventsRouteWithChildren,
   GroupsRoute: GroupsRoute,
