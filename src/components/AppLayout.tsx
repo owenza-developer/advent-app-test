@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Home, LogOut, User as UserIcon, Sun, Moon, MonitorSmartphone, Sparkles, Film,
   Bookmark, MessageSquare, Users as UsersIcon, Building2, MoreHorizontal, Search, CalendarDays,
-  BadgeCheck, ShieldCheck,
+  BadgeCheck, ShieldCheck, BookOpen, Music4,
 } from "lucide-react";
 
 import { useEffect, useState, type ReactNode } from "react";
@@ -78,12 +78,22 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl border-border/40 soft-shadow">
                 <DropdownMenuLabel>Explore</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => navigate({ to: "/resources" })}>
+                  <Sparkles className="mr-2 h-4 w-4" /> Resources
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate({ to: "/bible" })}>
+                  <BookOpen className="mr-2 h-4 w-4" /> Bible
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate({ to: "/hymns" })}>
+                  <Music4 className="mr-2 h-4 w-4" /> Hymns
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate({ to: "/groups" })}>
                   <UsersIcon className="mr-2 h-4 w-4" /> Groups
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate({ to: "/saved" })}>
                   <Bookmark className="mr-2 h-4 w-4" /> Saved
                 </DropdownMenuItem>
+
                 <DropdownMenuItem onClick={() => navigate({ to: "/organizations" })}>
                   <Building2 className="mr-2 h-4 w-4" /> Organizations
                 </DropdownMenuItem>
