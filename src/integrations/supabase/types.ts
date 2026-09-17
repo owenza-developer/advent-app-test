@@ -138,6 +138,39 @@ export type Database = {
         }
         Relationships: []
       }
+      content_reports: {
+        Row: {
+          created_at: string
+          detail: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          reason: string
+          reporter_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          reason: string
+          reporter_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          reason?: string
+          reporter_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       conversation_members: {
         Row: {
           conversation_id: string
@@ -442,8 +475,11 @@ export type Database = {
           id: string
           language: string
           language_name: string
+          license_note: string | null
           name: string
           sort_order: number
+          source_name: string | null
+          source_url: string | null
         }
         Insert: {
           code: string
@@ -451,8 +487,11 @@ export type Database = {
           id?: string
           language?: string
           language_name?: string
+          license_note?: string | null
           name: string
           sort_order?: number
+          source_name?: string | null
+          source_url?: string | null
         }
         Update: {
           code?: string
@@ -460,8 +499,11 @@ export type Database = {
           id?: string
           language?: string
           language_name?: string
+          license_note?: string | null
           name?: string
           sort_order?: number
+          source_name?: string | null
+          source_url?: string | null
         }
         Relationships: []
       }
@@ -491,14 +533,43 @@ export type Database = {
           },
         ]
       }
+      hymn_recent: {
+        Row: {
+          hymn_id: string
+          user_id: string
+          viewed_at: string
+        }
+        Insert: {
+          hymn_id: string
+          user_id: string
+          viewed_at?: string
+        }
+        Update: {
+          hymn_id?: string
+          user_id?: string
+          viewed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hymn_recent_hymn_id_fkey"
+            columns: ["hymn_id"]
+            isOneToOne: false
+            referencedRelation: "hymns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hymns: {
         Row: {
           author: string | null
           collection_id: string
           created_at: string
+          has_lyrics: boolean
           id: string
           lyrics: string
           number: number
+          source_url: string | null
+          theme: string | null
           title: string
           tune: string | null
         }
@@ -506,9 +577,12 @@ export type Database = {
           author?: string | null
           collection_id: string
           created_at?: string
+          has_lyrics?: boolean
           id?: string
           lyrics: string
           number: number
+          source_url?: string | null
+          theme?: string | null
           title: string
           tune?: string | null
         }
@@ -516,9 +590,12 @@ export type Database = {
           author?: string | null
           collection_id?: string
           created_at?: string
+          has_lyrics?: boolean
           id?: string
           lyrics?: string
           number?: number
+          source_url?: string | null
+          theme?: string | null
           title?: string
           tune?: string | null
         }
@@ -566,6 +643,186 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "join_requests_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_messages: {
+        Row: {
+          body: string
+          created_at: string
+          hidden: boolean
+          id: string
+          stream_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          stream_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          stream_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_messages_stream_id_fkey"
+            columns: ["stream_id"]
+            isOneToOne: false
+            referencedRelation: "livestreams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_reactions: {
+        Row: {
+          created_at: string
+          id: string
+          stream_id: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          stream_id: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          stream_id?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_reactions_stream_id_fkey"
+            columns: ["stream_id"]
+            isOneToOne: false
+            referencedRelation: "livestreams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_viewers: {
+        Row: {
+          joined_at: string
+          last_seen: string
+          stream_id: string
+          user_id: string
+        }
+        Insert: {
+          joined_at?: string
+          last_seen?: string
+          stream_id: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          last_seen?: string
+          stream_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_viewers_stream_id_fkey"
+            columns: ["stream_id"]
+            isOneToOne: false
+            referencedRelation: "livestreams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      livestreams: {
+        Row: {
+          chat_enabled: boolean
+          cover_url: string | null
+          created_at: string
+          description: string | null
+          ended_at: string | null
+          event_id: string | null
+          host_id: string
+          id: string
+          org_id: string | null
+          peak_viewers: number
+          posted_as_org: boolean
+          provider: string
+          room_name: string
+          room_url: string | null
+          scheduled_at: string | null
+          started_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          visibility: string
+        }
+        Insert: {
+          chat_enabled?: boolean
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          ended_at?: string | null
+          event_id?: string | null
+          host_id: string
+          id?: string
+          org_id?: string | null
+          peak_viewers?: number
+          posted_as_org?: boolean
+          provider?: string
+          room_name: string
+          room_url?: string | null
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          visibility?: string
+        }
+        Update: {
+          chat_enabled?: boolean
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          ended_at?: string | null
+          event_id?: string | null
+          host_id?: string
+          id?: string
+          org_id?: string | null
+          peak_viewers?: number
+          posted_as_org?: boolean
+          provider?: string
+          room_name?: string
+          room_url?: string | null
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "livestreams_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "org_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "livestreams_org_id_fkey"
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -1106,13 +1363,51 @@ export type Database = {
           },
         ]
       }
+      post_reactions: {
+        Row: {
+          created_at: string
+          post_id: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          post_id: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_reactions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_reactions_type_fkey"
+            columns: ["type"]
+            isOneToOne: false
+            referencedRelation: "reaction_types"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       posts: {
         Row: {
           author_id: string
           church_id: string | null
+          comments_enabled: boolean
           content: string | null
           created_at: string
           department_id: string | null
+          edited_at: string | null
           group_id: string | null
           id: string
           image_url: string | null
@@ -1127,9 +1422,11 @@ export type Database = {
         Insert: {
           author_id: string
           church_id?: string | null
+          comments_enabled?: boolean
           content?: string | null
           created_at?: string
           department_id?: string | null
+          edited_at?: string | null
           group_id?: string | null
           id?: string
           image_url?: string | null
@@ -1144,9 +1441,11 @@ export type Database = {
         Update: {
           author_id?: string
           church_id?: string | null
+          comments_enabled?: boolean
           content?: string | null
           created_at?: string
           department_id?: string | null
+          edited_at?: string | null
           group_id?: string | null
           id?: string
           image_url?: string | null
@@ -1193,32 +1492,62 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          country_code: string | null
           created_at: string
           display_name: string
           id: string
           onboarded: boolean
+          phone_public: boolean
           updated_at: string
           username: string
         }
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          country_code?: string | null
           created_at?: string
           display_name: string
           id: string
           onboarded?: boolean
+          phone_public?: boolean
           updated_at?: string
           username: string
         }
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          country_code?: string | null
           created_at?: string
           display_name?: string
           id?: string
           onboarded?: boolean
+          phone_public?: boolean
           updated_at?: string
           username?: string
+        }
+        Relationships: []
+      }
+      reaction_types: {
+        Row: {
+          active: boolean
+          code: string
+          emoji: string
+          label: string
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          emoji: string
+          label: string
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          emoji?: string
+          label?: string
+          sort_order?: number
         }
         Relationships: []
       }
@@ -1433,6 +1762,24 @@ export type Database = {
         }
         Relationships: []
       }
+      user_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       user_departments: {
         Row: {
           created_at: string
@@ -1518,6 +1865,27 @@ export type Database = {
           },
         ]
       }
+      user_phones: {
+        Row: {
+          created_at: string
+          phone_e164: string
+          user_id: string
+          verified_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          phone_e164: string
+          user_id: string
+          verified_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          phone_e164?: string
+          user_id?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1525,6 +1893,14 @@ export type Database = {
     Functions: {
       accept_group_invite: { Args: { _invite: string }; Returns: string }
       approve_join_request: { Args: { _req: string }; Returns: undefined }
+      can_manage_stream: {
+        Args: { _stream: string; _user: string }
+        Returns: boolean
+      }
+      can_view_stream: {
+        Args: { _stream: string; _user: string }
+        Returns: boolean
+      }
       create_group: {
         Args: {
           _description: string
@@ -1549,6 +1925,7 @@ export type Database = {
         Returns: string
       }
       decline_group_invite: { Args: { _invite: string }; Returns: undefined }
+      email_for_identifier: { Args: { _identifier: string }; Returns: string }
       email_for_username: { Args: { _username: string }; Returns: string }
       ensure_group_conversation: { Args: { _group: string }; Returns: string }
       group_role: { Args: { _group: string; _user: string }; Returns: string }
