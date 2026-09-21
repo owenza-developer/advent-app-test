@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Heart, MessageCircle, Globe2, Church, Users, Bookmark, Share2, UserPlus, UserCheck } from "lucide-react";
+import { MessageCircle, Globe2, Church, Users, Bookmark, Share2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { ReactionBar } from "@/components/ReactionBar";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Avatar } from "@/components/Avatar";
@@ -46,23 +50,21 @@ function ScopeIcon({ scope }: { scope: FeedPost["scope"] }) {
 }
 
 export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserId: string }) {
-  const [likes, setLikes] = useState(0);
-  const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [following, setFollowing] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState("");
   const [commentCount, setCommentCount] = useState(0);
+  const [content, setContent] = useState(post.content);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(post.content ?? "");
+  const [deleted, setDeleted] = useState(false);
 
   const isOwn = post.author_id === currentUserId;
   const authorHref = post.profile?.username ? `/u/${post.profile.username}` : null;
 
   useEffect(() => {
-    supabase.from("post_likes").select("user_id", { count: "exact" }).eq("post_id", post.id).then(({ data, count }) => {
-      setLikes(count ?? 0);
-      setLiked((data ?? []).some((r) => r.user_id === currentUserId));
-    });
     supabase.from("post_comments").select("id", { count: "exact", head: true }).eq("post_id", post.id).then(({ count }) => setCommentCount(count ?? 0));
     supabase.from("saved_posts").select("post_id").eq("post_id", post.id).eq("user_id", currentUserId).maybeSingle()
       .then(({ data }) => setSaved(!!data));
@@ -72,16 +74,23 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
     }
   }, [post.id, post.author_id, currentUserId, isOwn]);
 
-  async function toggleLike() {
-    if (liked) {
-      setLiked(false); setLikes((c) => c - 1);
-      await supabase.from("post_likes").delete().eq("post_id", post.id).eq("user_id", currentUserId);
-    } else {
-      setLiked(true); setLikes((c) => c + 1);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (supabase.from("post_likes") as any).insert({ post_id: post.id, user_id: currentUserId });
-    }
+  async function saveEdit() {
+    const next = draft.trim();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase.from("posts") as any).update({ content: next }).eq("id", post.id);
+    if (error) return toast.error(error.message);
+    setContent(next);
+    setEditing(false);
+    toast.success("Post updated");
   }
+
+  async function removePost() {
+    const { error } = await supabase.from("posts").delete().eq("id", post.id);
+    if (error) return toast.error(error.message);
+    setDeleted(true);
+    toast.success("Post deleted");
+  }
+
 
   async function toggleSave() {
     if (saved) {
@@ -160,6 +169,8 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
 
   const scopeLabel = post.scope === "public" ? "Public" : post.scope === "church" ? "Church" : "Department";
 
+  if (deleted) return null;
+
   return (
     <article className="bg-card sm:rounded-2xl sm:soft-shadow">
       {/* header */}
@@ -192,6 +203,22 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
             {following ? "Following" : "Follow"}
           </button>
         )}
+        {isOwn && (
+          <DropdownMenu>
+            <DropdownMenuTrigger aria-label="Post options" className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-accent">
+              <MoreHorizontal className="h-5 w-5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="rounded-2xl border-border/40 soft-shadow">
+              <DropdownMenuItem onClick={() => { setDraft(content ?? ""); setEditing(true); }}>
+                <Pencil className="mr-2 h-4 w-4" /> Edit post
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={removePost} className="text-destructive focus:text-destructive">
+                <Trash2 className="mr-2 h-4 w-4" /> Delete post
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+
       </div>
 
 
@@ -209,9 +236,7 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
 
       {/* actions */}
       <div className="flex items-center gap-4 px-3 pt-2.5">
-        <button onClick={toggleLike} aria-label="Like" className={liked ? "text-rose-500" : "text-foreground"}>
-          <Heart className={`h-6 w-6 ${liked ? "fill-current" : ""}`} />
-        </button>
+        <ReactionBar postId={post.id} currentUserId={currentUserId} />
         <button
           aria-label="Comment"
           onClick={() => { setShowComments((v) => !v); if (!showComments) loadComments(); }}
@@ -224,13 +249,27 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
         </button>
       </div>
 
-      {/* likes + caption */}
+      {/* caption */}
       <div className="space-y-1 px-3 pb-3 pt-2 text-sm">
-        {likes > 0 && <p className="font-semibold">{likes} {likes === 1 ? "like" : "likes"}</p>}
-        {post.content && (
+        {editing ? (
+          <div className="space-y-2">
+            <textarea
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              className="w-full rounded-xl bg-muted/70 p-3 text-sm outline-none"
+              rows={3}
+            />
+            <div className="flex gap-2">
+              <button onClick={saveEdit} className="text-sm font-semibold text-primary">Save</button>
+              <button onClick={() => { setEditing(false); setDraft(content ?? ""); }} className="text-sm text-muted-foreground">Cancel</button>
+            </div>
+          </div>
+        ) : null}
+
+        {!editing && content && (
           <p className="whitespace-pre-wrap">
             <span className="mr-1.5 font-semibold">{asOrg ? post.org!.name : (post.profile?.username ?? post.profile?.display_name ?? "Member")}</span>
-            {post.content}
+            {content}
           </p>
         )}
         {commentCount > 0 && (
