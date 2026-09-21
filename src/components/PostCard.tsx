@@ -192,6 +192,22 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
             {following ? "Following" : "Follow"}
           </button>
         )}
+        {isOwn && (
+          <DropdownMenu>
+            <DropdownMenuTrigger aria-label="Post options" className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-accent">
+              <MoreHorizontal className="h-5 w-5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="rounded-2xl border-border/40 soft-shadow">
+              <DropdownMenuItem onClick={() => { setDraft(content ?? ""); setEditing(true); }}>
+                <Pencil className="mr-2 h-4 w-4" /> Edit post
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={removePost} className="text-destructive focus:text-destructive">
+                <Trash2 className="mr-2 h-4 w-4" /> Delete post
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+
       </div>
 
 
@@ -209,9 +225,7 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
 
       {/* actions */}
       <div className="flex items-center gap-4 px-3 pt-2.5">
-        <button onClick={toggleLike} aria-label="Like" className={liked ? "text-rose-500" : "text-foreground"}>
-          <Heart className={`h-6 w-6 ${liked ? "fill-current" : ""}`} />
-        </button>
+        <ReactionBar postId={post.id} currentUserId={currentUserId} />
         <button
           aria-label="Comment"
           onClick={() => { setShowComments((v) => !v); if (!showComments) loadComments(); }}
@@ -224,9 +238,23 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
         </button>
       </div>
 
-      {/* likes + caption */}
+      {/* caption */}
       <div className="space-y-1 px-3 pb-3 pt-2 text-sm">
-        {likes > 0 && <p className="font-semibold">{likes} {likes === 1 ? "like" : "likes"}</p>}
+        {editing ? (
+          <div className="space-y-2">
+            <textarea
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              className="w-full rounded-xl bg-muted/70 p-3 text-sm outline-none"
+              rows={3}
+            />
+            <div className="flex gap-2">
+              <button onClick={saveEdit} className="text-sm font-semibold text-primary">Save</button>
+              <button onClick={() => { setEditing(false); setDraft(content ?? ""); }} className="text-sm text-muted-foreground">Cancel</button>
+            </div>
+          </div>
+        ) : null}
+
         {post.content && (
           <p className="whitespace-pre-wrap">
             <span className="mr-1.5 font-semibold">{asOrg ? post.org!.name : (post.profile?.username ?? post.profile?.display_name ?? "Member")}</span>
