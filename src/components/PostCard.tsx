@@ -169,6 +169,8 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
 
   const scopeLabel = post.scope === "public" ? "Public" : post.scope === "church" ? "Church" : "Department";
 
+  if (deleted) return null;
+
   return (
     <article className="bg-card sm:rounded-2xl sm:soft-shadow">
       {/* header */}
@@ -264,10 +266,10 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
           </div>
         ) : null}
 
-        {post.content && (
+        {!editing && content && (
           <p className="whitespace-pre-wrap">
             <span className="mr-1.5 font-semibold">{asOrg ? post.org!.name : (post.profile?.username ?? post.profile?.display_name ?? "Member")}</span>
-            {post.content}
+            {content}
           </p>
         )}
         {commentCount > 0 && (
