@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Heart, MessageCircle, Globe2, Church, Users, Bookmark, Share2, UserPlus, UserCheck } from "lucide-react";
+import { MessageCircle, Globe2, Church, Users, Bookmark, Share2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { ReactionBar } from "@/components/ReactionBar";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Avatar } from "@/components/Avatar";
@@ -46,23 +50,21 @@ function ScopeIcon({ scope }: { scope: FeedPost["scope"] }) {
 }
 
 export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserId: string }) {
-  const [likes, setLikes] = useState(0);
-  const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [following, setFollowing] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState("");
   const [commentCount, setCommentCount] = useState(0);
+  const [content, setContent] = useState(post.content);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(post.content ?? "");
+  const [deleted, setDeleted] = useState(false);
 
   const isOwn = post.author_id === currentUserId;
   const authorHref = post.profile?.username ? `/u/${post.profile.username}` : null;
 
   useEffect(() => {
-    supabase.from("post_likes").select("user_id", { count: "exact" }).eq("post_id", post.id).then(({ data, count }) => {
-      setLikes(count ?? 0);
-      setLiked((data ?? []).some((r) => r.user_id === currentUserId));
-    });
     supabase.from("post_comments").select("id", { count: "exact", head: true }).eq("post_id", post.id).then(({ count }) => setCommentCount(count ?? 0));
     supabase.from("saved_posts").select("post_id").eq("post_id", post.id).eq("user_id", currentUserId).maybeSingle()
       .then(({ data }) => setSaved(!!data));
@@ -72,16 +74,23 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
     }
   }, [post.id, post.author_id, currentUserId, isOwn]);
 
-  async function toggleLike() {
-    if (liked) {
-      setLiked(false); setLikes((c) => c - 1);
-      await supabase.from("post_likes").delete().eq("post_id", post.id).eq("user_id", currentUserId);
-    } else {
-      setLiked(true); setLikes((c) => c + 1);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (supabase.from("post_likes") as any).insert({ post_id: post.id, user_id: currentUserId });
-    }
+  async function saveEdit() {
+    const next = draft.trim();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase.from("posts") as any).update({ content: next }).eq("id", post.id);
+    if (error) return toast.error(error.message);
+    setContent(next);
+    setEditing(false);
+    toast.success("Post updated");
   }
+
+  async function removePost() {
+    const { error } = await supabase.from("posts").delete().eq("id", post.id);
+    if (error) return toast.error(error.message);
+    setDeleted(true);
+    toast.success("Post deleted");
+  }
+
 
   async function toggleSave() {
     if (saved) {
