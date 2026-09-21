@@ -19,6 +19,7 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as OfficialRouteImport } from './routes/official'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as LiveRouteImport } from './routes/live'
 import { Route as HymnsRouteImport } from './routes/hymns'
 import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as EventsRouteImport } from './routes/events'
@@ -31,6 +32,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as OrgSlugRouteImport } from './routes/org.$slug'
 import { Route as MessagesIdRouteImport } from './routes/messages.$id'
+import { Route as LiveIdRouteImport } from './routes/live.$id'
 import { Route as GSlugRouteImport } from './routes/g.$slug'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as DIdRouteImport } from './routes/d.$id'
@@ -85,6 +87,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
 const MessagesRoute = MessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveRoute = LiveRouteImport.update({
+  id: '/live',
+  path: '/live',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HymnsRoute = HymnsRouteImport.update({
@@ -147,6 +154,11 @@ const MessagesIdRoute = MessagesIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => MessagesRoute,
 } as any)
+const LiveIdRoute = LiveIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => LiveRoute,
+} as any)
 const GSlugRoute = GSlugRouteImport.update({
   id: '/g/$slug',
   path: '/g/$slug',
@@ -183,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
   '/hymns': typeof HymnsRoute
+  '/live': typeof LiveRouteWithChildren
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/official': typeof OfficialRoute
@@ -197,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
   '/g/$slug': typeof GSlugRoute
+  '/live/$id': typeof LiveIdRoute
   '/messages/$id': typeof MessagesIdRoute
   '/org/$slug': typeof OrgSlugRouteWithChildren
   '/u/$username': typeof UUsernameRoute
@@ -212,6 +226,7 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
   '/hymns': typeof HymnsRoute
+  '/live': typeof LiveRouteWithChildren
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/official': typeof OfficialRoute
@@ -226,6 +241,7 @@ export interface FileRoutesByTo {
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
   '/g/$slug': typeof GSlugRoute
+  '/live/$id': typeof LiveIdRoute
   '/messages/$id': typeof MessagesIdRoute
   '/org/$slug': typeof OrgSlugRouteWithChildren
   '/u/$username': typeof UUsernameRoute
@@ -242,6 +258,7 @@ export interface FileRoutesById {
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
   '/hymns': typeof HymnsRoute
+  '/live': typeof LiveRouteWithChildren
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/official': typeof OfficialRoute
@@ -256,6 +273,7 @@ export interface FileRoutesById {
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
   '/g/$slug': typeof GSlugRoute
+  '/live/$id': typeof LiveIdRoute
   '/messages/$id': typeof MessagesIdRoute
   '/org/$slug': typeof OrgSlugRouteWithChildren
   '/u/$username': typeof UUsernameRoute
@@ -273,6 +291,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/groups'
     | '/hymns'
+    | '/live'
     | '/messages'
     | '/notifications'
     | '/official'
@@ -287,6 +306,7 @@ export interface FileRouteTypes {
     | '/d/$id'
     | '/events/$id'
     | '/g/$slug'
+    | '/live/$id'
     | '/messages/$id'
     | '/org/$slug'
     | '/u/$username'
@@ -302,6 +322,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/groups'
     | '/hymns'
+    | '/live'
     | '/messages'
     | '/notifications'
     | '/official'
@@ -316,6 +337,7 @@ export interface FileRouteTypes {
     | '/d/$id'
     | '/events/$id'
     | '/g/$slug'
+    | '/live/$id'
     | '/messages/$id'
     | '/org/$slug'
     | '/u/$username'
@@ -331,6 +353,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/groups'
     | '/hymns'
+    | '/live'
     | '/messages'
     | '/notifications'
     | '/official'
@@ -345,6 +368,7 @@ export interface FileRouteTypes {
     | '/d/$id'
     | '/events/$id'
     | '/g/$slug'
+    | '/live/$id'
     | '/messages/$id'
     | '/org/$slug'
     | '/u/$username'
@@ -361,6 +385,7 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRouteWithChildren
   GroupsRoute: typeof GroupsRoute
   HymnsRoute: typeof HymnsRoute
+  LiveRoute: typeof LiveRouteWithChildren
   MessagesRoute: typeof MessagesRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
   OfficialRoute: typeof OfficialRoute
@@ -450,6 +475,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/live': {
+      id: '/live'
+      path: '/live'
+      fullPath: '/live'
+      preLoaderRoute: typeof LiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hymns': {
       id: '/hymns'
       path: '/hymns'
@@ -534,6 +566,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MessagesIdRouteImport
       parentRoute: typeof MessagesRoute
     }
+    '/live/$id': {
+      id: '/live/$id'
+      path: '/$id'
+      fullPath: '/live/$id'
+      preLoaderRoute: typeof LiveIdRouteImport
+      parentRoute: typeof LiveRoute
+    }
     '/g/$slug': {
       id: '/g/$slug'
       path: '/g/$slug'
@@ -583,6 +622,16 @@ const EventsRouteChildren: EventsRouteChildren = {
 const EventsRouteWithChildren =
   EventsRoute._addFileChildren(EventsRouteChildren)
 
+interface LiveRouteChildren {
+  LiveIdRoute: typeof LiveIdRoute
+}
+
+const LiveRouteChildren: LiveRouteChildren = {
+  LiveIdRoute: LiveIdRoute,
+}
+
+const LiveRouteWithChildren = LiveRoute._addFileChildren(LiveRouteChildren)
+
 interface MessagesRouteChildren {
   MessagesIdRoute: typeof MessagesIdRoute
 }
@@ -616,6 +665,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRouteWithChildren,
   GroupsRoute: GroupsRoute,
   HymnsRoute: HymnsRoute,
+  LiveRoute: LiveRouteWithChildren,
   MessagesRoute: MessagesRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
   OfficialRoute: OfficialRoute,
