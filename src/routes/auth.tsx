@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Check, X, Loader2, Eye, EyeOff } from "lucide-react";
 import logo from "@/assets/adventnet-logo.png";
+import { CountrySelect } from "@/components/CountrySelect";
+import { guessCountryCode, toE164 } from "@/lib/countries";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -31,6 +33,13 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [uStatus, setUStatus] = useState<"idle" | "checking" | "ok" | "taken" | "short">("idle");
+  const [identifier, setIdentifier] = useState("");
+  const [country, setCountry] = useState<string | null>(null);
+  const [phone, setPhone] = useState("");
+
+  useEffect(() => {
+    setCountry((c) => c ?? guessCountryCode());
+  }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
