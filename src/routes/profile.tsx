@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Camera } from "lucide-react";
+import { CountrySelect, CountryFlag } from "@/components/CountrySelect";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -39,17 +40,19 @@ function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [country, setCountry] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
       const { data } = await supabase.auth.getUser();
       if (!data.user) { navigate({ to: "/auth" }); return; }
       setUserId(data.user.id);
-      const { data: p } = await supabase.from("profiles").select("display_name, username, bio, avatar_url").eq("id", data.user.id).maybeSingle();
+      const { data: p } = await supabase.from("profiles").select("display_name, username, bio, avatar_url, country_code").eq("id", data.user.id).maybeSingle();
       setDisplayName(p?.display_name ?? "");
       setUsername(p?.username ?? "");
       setBio(p?.bio ?? "");
       setAvatarUrl(p?.avatar_url ?? null);
+      setCountry(p?.country_code ?? null);
       const { data: m } = await supabase.from("user_memberships")
         .select("conference:conferences(name), station:stations(name), district:districts(name), church:churches(name)")
         .eq("user_id", data.user.id).maybeSingle();
@@ -92,7 +95,7 @@ function ProfilePage() {
     if (!userId) return;
     setBusy(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase.from("profiles") as any).update({ display_name: displayName, bio }).eq("id", userId);
+    const { error } = await (supabase.from("profiles") as any).update({ display_name: displayName, bio, country_code: country }).eq("id", userId);
     setBusy(false);
     if (error) toast.error(error.message);
     else { toast.success("Profile updated"); setEditing(false); }
@@ -126,7 +129,9 @@ function ProfilePage() {
         </div>
 
         <div className="px-1">
-          <p className="text-[15px] font-semibold">{displayName || "Member"}</p>
+          <p className="flex items-center gap-1.5 text-[15px] font-semibold">
+            {displayName || "Member"} <CountryFlag code={country} className="text-base" />
+          </p>
           {username && <p className="text-sm text-muted-foreground">@{username}</p>}
           {bio && <p className="mt-1 whitespace-pre-wrap text-sm">{bio}</p>}
 
