@@ -51,6 +51,16 @@ function HymnsPage() {
       .then(({ data }) => setFavs(new Set((data ?? []).map((r) => r.hymn_id))));
   }, [uid]);
 
+  async function openHymn(h: Hymn) {
+    setOpen(h);
+    if (!uid) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (supabase.from("hymn_recent") as any).upsert(
+      { user_id: uid, hymn_id: h.id, viewed_at: new Date().toISOString() },
+      { onConflict: "user_id,hymn_id" },
+    );
+  }
+
   useEffect(() => {
     if (!collectionId) return;
     setLoading(true);
@@ -151,7 +161,7 @@ function HymnsPage() {
         <div className="space-y-2">
           {filtered.map((h) => (
             <div key={h.id} className="flex items-center gap-3 rounded-2xl bg-card p-3 soft-shadow">
-              <button onClick={() => setOpen(h)} className="min-w-0 flex-1 text-left">
+              <button onClick={() => openHymn(h)} className="min-w-0 flex-1 text-left">
                 <span className="block truncate font-semibold">{h.number}. {h.title}</span>
                 <span className="block truncate text-xs text-muted-foreground">{h.lyrics.split("\n")[0]}</span>
               </button>

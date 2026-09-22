@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Check, X, Loader2, Eye, EyeOff } from "lucide-react";
 import logo from "@/assets/adventnet-logo.png";
+import { CountrySelect } from "@/components/CountrySelect";
+import { guessCountryCode, toE164 } from "@/lib/countries";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -31,6 +33,13 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [uStatus, setUStatus] = useState<"idle" | "checking" | "ok" | "taken" | "short">("idle");
+  const [identifier, setIdentifier] = useState("");
+  const [country, setCountry] = useState<string | null>(null);
+  const [phone, setPhone] = useState("");
+
+  useEffect(() => {
+    setCountry((c) => c ?? guessCountryCode());
+  }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -57,7 +66,9 @@ function AuthPage() {
     try {
       if (mode === "signup") {
         if (uStatus !== "ok") { toast.error("Pick an available username (3–20 chars)"); setBusy(false); return; }
-        const { error } = await supabase.auth.signUp({
+        const e164 = phone.trim() ? toE164(phone, country) : null;
+        if (phone.trim() && !e164) { toast.error("Enter a valid phone number for your country"); setBusy(false); return; }
+        const { data: signUpData, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -66,17 +77,35 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        const newUser = signUpData.user;
+        if (newUser) {
+          if (country) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            await (supabase.from("profiles") as any).update({ country_code: country }).eq("id", newUser.id);
+          }
+          if (e164) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            await (supabase.from("user_phones") as any).upsert(
+              { user_id: newUser.id, phone_e164: e164 }, { onConflict: "user_id" },
+            );
+          }
+        }
         toast.success("Welcome to AdventNet!");
         navigate({ to: "/" });
       } else {
+        const raw = identifier.trim();
+        if (!raw) throw new Error("Enter your username, email or phone number");
+        const lookup = /^[+\d][\d\s()-]+$/.test(raw) ? (toE164(raw, country) ?? raw) : raw;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data: em, error: rpcErr } = await (supabase as any).rpc("email_for_username", { _username: username });
+        const { data: em, error: rpcErr } = await (supabase as any).rpc("email_for_identifier", { _identifier: lookup });
         if (rpcErr) throw rpcErr;
-        if (!em) throw new Error("No account found with that username");
-        const { error } = await supabase.auth.signInWithPassword({ email: em as string, password });
+        const loginEmail = (em as string | null) ?? (raw.includes("@") ? raw : null);
+        if (!loginEmail) throw new Error("No account found with those details");
+        const { error } = await supabase.auth.signInWithPassword({ email: loginEmail, password });
         if (error) throw error;
         navigate({ to: "/" });
       }
+
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Authentication failed");
     } finally {
@@ -122,38 +151,60 @@ function AuthPage() {
               <Input className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" required />
             )}
 
-            <div className="relative">
+            {mode === "signin" ? (
               <Input
                 className={field}
-                value={username}
-                onChange={(e) => setUsername(cleanUsername(e.target.value))}
-                placeholder="Username"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="Username, email or phone"
                 autoCapitalize="none"
                 autoCorrect="off"
                 required
-                minLength={3}
-                maxLength={20}
               />
-              {mode === "signup" && username.length >= 3 && (
-                <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                  {uStatus === "checking" && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-                  {uStatus === "ok" && <Check className="h-4 w-4 text-emerald-500" />}
-                  {uStatus === "taken" && <X className="h-4 w-4 text-destructive" />}
-                </span>
-              )}
-            </div>
-            {mode === "signup" && (
-              <p className={`-mt-1 px-1 text-xs ${uStatus === "taken" ? "text-destructive" : "text-muted-foreground"}`}>
-                {uStatus === "taken" ? "That username is taken."
-                  : uStatus === "ok" ? "Username is available."
-                  : uStatus === "short" ? "Min 3 characters."
-                  : "Letters, numbers, underscore. 3–20 chars."}
-              </p>
+            ) : (
+              <>
+                <div className="relative">
+                  <Input
+                    className={field}
+                    value={username}
+                    onChange={(e) => setUsername(cleanUsername(e.target.value))}
+                    placeholder="Username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    required
+                    minLength={3}
+                    maxLength={20}
+                  />
+                  {username.length >= 3 && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                      {uStatus === "checking" && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                      {uStatus === "ok" && <Check className="h-4 w-4 text-emerald-500" />}
+                      {uStatus === "taken" && <X className="h-4 w-4 text-destructive" />}
+                    </span>
+                  )}
+                </div>
+                <p className={`-mt-1 px-1 text-xs ${uStatus === "taken" ? "text-destructive" : "text-muted-foreground"}`}>
+                  {uStatus === "taken" ? "That username is taken."
+                    : uStatus === "ok" ? "Username is available."
+                    : uStatus === "short" ? "Min 3 characters."
+                    : "Letters, numbers, underscore. 3–20 chars."}
+                </p>
+
+                <Input className={field} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email (for recovery)" required />
+
+                <CountrySelect value={country} onChange={setCountry} />
+
+                <Input
+                  className={field}
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Phone number (optional)"
+                  autoComplete="tel"
+                />
+              </>
             )}
 
-            {mode === "signup" && (
-              <Input className={field} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email (for recovery)" required />
-            )}
 
             <div className="relative">
               <Input
