@@ -1527,6 +1527,39 @@ export type Database = {
         }
         Relationships: []
       }
+      quiz_scores: {
+        Row: {
+          category: string
+          created_at: string
+          difficulty: string
+          duration_seconds: number
+          id: string
+          score: number
+          total: number
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          difficulty?: string
+          duration_seconds?: number
+          id?: string
+          score?: number
+          total?: number
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          difficulty?: string
+          duration_seconds?: number
+          id?: string
+          score?: number
+          total?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       reaction_types: {
         Row: {
           active: boolean
