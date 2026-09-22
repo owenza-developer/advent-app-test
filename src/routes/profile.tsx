@@ -163,6 +163,7 @@ function ProfilePage() {
               className="h-11 rounded-xl border-0 bg-muted/70 shadow-none" />
             <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={3} placeholder="A short note about you and your walk…"
               className="rounded-xl border-0 bg-muted/70 shadow-none" />
+            <CountrySelect value={country} onChange={setCountry} />
             <Button onClick={save} disabled={busy} className="h-10 w-full rounded-xl grad-brand border-0 text-white">
               {busy ? "Saving…" : "Save"}
             </Button>
