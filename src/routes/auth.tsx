@@ -151,38 +151,60 @@ function AuthPage() {
               <Input className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" required />
             )}
 
-            <div className="relative">
+            {mode === "signin" ? (
               <Input
                 className={field}
-                value={username}
-                onChange={(e) => setUsername(cleanUsername(e.target.value))}
-                placeholder="Username"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="Username, email or phone"
                 autoCapitalize="none"
                 autoCorrect="off"
                 required
-                minLength={3}
-                maxLength={20}
               />
-              {mode === "signup" && username.length >= 3 && (
-                <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                  {uStatus === "checking" && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-                  {uStatus === "ok" && <Check className="h-4 w-4 text-emerald-500" />}
-                  {uStatus === "taken" && <X className="h-4 w-4 text-destructive" />}
-                </span>
-              )}
-            </div>
-            {mode === "signup" && (
-              <p className={`-mt-1 px-1 text-xs ${uStatus === "taken" ? "text-destructive" : "text-muted-foreground"}`}>
-                {uStatus === "taken" ? "That username is taken."
-                  : uStatus === "ok" ? "Username is available."
-                  : uStatus === "short" ? "Min 3 characters."
-                  : "Letters, numbers, underscore. 3–20 chars."}
-              </p>
+            ) : (
+              <>
+                <div className="relative">
+                  <Input
+                    className={field}
+                    value={username}
+                    onChange={(e) => setUsername(cleanUsername(e.target.value))}
+                    placeholder="Username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    required
+                    minLength={3}
+                    maxLength={20}
+                  />
+                  {username.length >= 3 && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                      {uStatus === "checking" && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                      {uStatus === "ok" && <Check className="h-4 w-4 text-emerald-500" />}
+                      {uStatus === "taken" && <X className="h-4 w-4 text-destructive" />}
+                    </span>
+                  )}
+                </div>
+                <p className={`-mt-1 px-1 text-xs ${uStatus === "taken" ? "text-destructive" : "text-muted-foreground"}`}>
+                  {uStatus === "taken" ? "That username is taken."
+                    : uStatus === "ok" ? "Username is available."
+                    : uStatus === "short" ? "Min 3 characters."
+                    : "Letters, numbers, underscore. 3–20 chars."}
+                </p>
+
+                <Input className={field} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email (for recovery)" required />
+
+                <CountrySelect value={country} onChange={setCountry} />
+
+                <Input
+                  className={field}
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Phone number (optional)"
+                  autoComplete="tel"
+                />
+              </>
             )}
 
-            {mode === "signup" && (
-              <Input className={field} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email (for recovery)" required />
-            )}
 
             <div className="relative">
               <Input
