@@ -66,7 +66,9 @@ function AuthPage() {
     try {
       if (mode === "signup") {
         if (uStatus !== "ok") { toast.error("Pick an available username (3–20 chars)"); setBusy(false); return; }
-        const { error } = await supabase.auth.signUp({
+        const e164 = phone.trim() ? toE164(phone, country) : null;
+        if (phone.trim() && !e164) { toast.error("Enter a valid phone number for your country"); setBusy(false); return; }
+        const { data: signUpData, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -75,17 +77,35 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        const newUser = signUpData.user;
+        if (newUser) {
+          if (country) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            await (supabase.from("profiles") as any).update({ country_code: country }).eq("id", newUser.id);
+          }
+          if (e164) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            await (supabase.from("user_phones") as any).upsert(
+              { user_id: newUser.id, phone_e164: e164 }, { onConflict: "user_id" },
+            );
+          }
+        }
         toast.success("Welcome to AdventNet!");
         navigate({ to: "/" });
       } else {
+        const raw = identifier.trim();
+        if (!raw) throw new Error("Enter your username, email or phone number");
+        const lookup = /^[+\d][\d\s()-]+$/.test(raw) ? (toE164(raw, country) ?? raw) : raw;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data: em, error: rpcErr } = await (supabase as any).rpc("email_for_username", { _username: username });
+        const { data: em, error: rpcErr } = await (supabase as any).rpc("email_for_identifier", { _identifier: lookup });
         if (rpcErr) throw rpcErr;
-        if (!em) throw new Error("No account found with that username");
-        const { error } = await supabase.auth.signInWithPassword({ email: em as string, password });
+        const loginEmail = (em as string | null) ?? (raw.includes("@") ? raw : null);
+        if (!loginEmail) throw new Error("No account found with those details");
+        const { error } = await supabase.auth.signInWithPassword({ email: loginEmail, password });
         if (error) throw error;
         navigate({ to: "/" });
       }
+
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Authentication failed");
     } finally {
