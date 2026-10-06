@@ -87,8 +87,8 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
                 <DropdownMenuItem onClick={() => navigate({ to: "/bible" })}>
                   <BookOpen className="mr-2 h-4 w-4" /> Bible
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate({ to: "/hymns" })}>
-                  <Music4 className="mr-2 h-4 w-4" /> Hymns
+                <DropdownMenuItem onClick={() => navigate({ to: "/quiz" })}>
+                  <Music4 className="mr-2 h-4 w-4" /> Bible Game
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate({ to: "/groups" })}>
                   <UsersIcon className="mr-2 h-4 w-4" /> Groups
