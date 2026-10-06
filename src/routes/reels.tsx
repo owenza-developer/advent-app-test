@@ -77,8 +77,8 @@ function ReelsPage() {
   if (!userId) return <div className="grid min-h-screen place-items-center text-muted-foreground">Loading…</div>;
 
   return (
-    <AppLayout fullBleed>
-      <div ref={containerRef} className="h-[calc(100vh-7.5rem)] snap-y snap-mandatory overflow-y-scroll bg-black">
+    <div className="fixed inset-0 z-50 bg-black">
+      <div ref={containerRef} className="h-dvh snap-y snap-mandatory overflow-y-scroll [scrollbar-width:none]">
         {reels.length === 0 && (
           <div className="grid h-full place-items-center text-center text-white/70">
             <div>
@@ -90,16 +90,26 @@ function ReelsPage() {
         {reels.map((r) => <ReelItem key={r.id} reel={r} userId={userId} />)}
       </div>
 
-      <button
-        onClick={() => setShowComposer(true)}
-        className="fixed bottom-20 right-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg"
-        aria-label="Create reel"
-      >
-        <Plus className="h-6 w-6" />
-      </button>
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 text-white">
+        <button
+          onClick={() => navigate({ to: "/" })}
+          aria-label="Close reels"
+          className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full bg-black/40"
+        >
+          <X className="h-5 w-5" />
+        </button>
+        <span className="text-lg font-semibold">Reels</span>
+        <button
+          onClick={() => setShowComposer(true)}
+          aria-label="Create reel"
+          className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full bg-black/40"
+        >
+          <Plus className="h-5 w-5" />
+        </button>
+      </div>
 
       {showComposer && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-black/70 p-4">
           <div className="w-full max-w-md">
             <div className="mb-2 flex justify-end">
               <Button size="icon" variant="secondary" onClick={() => setShowComposer(false)}><X className="h-4 w-4" /></Button>
@@ -108,7 +118,7 @@ function ReelsPage() {
           </div>
         </div>
       )}
-    </AppLayout>
+    </div>
   );
 }
 
@@ -149,8 +159,8 @@ function ReelItem({ reel, userId }: { reel: Reel; userId: string }) {
   }
 
   return (
-    <div className="relative h-full w-full snap-start">
-      {reel.video_url && <video src={reel.video_url} loop playsInline className="h-full w-full object-contain" />}
+    <div className="relative h-dvh w-full snap-start">
+      {reel.video_url && <video src={reel.video_url} loop playsInline className="h-full w-full object-cover" />}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-white">
         <p className="text-sm font-semibold">{reel.profile?.display_name ?? "Member"}</p>
         {reel.content && <p className="mt-1 line-clamp-3 text-sm opacity-90">{reel.content}</p>}
