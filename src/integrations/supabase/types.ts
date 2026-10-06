@@ -1413,6 +1413,7 @@ export type Database = {
           image_url: string | null
           is_announcement: boolean
           is_reel: boolean
+          media: Json
           org_id: string | null
           posted_as_org: boolean
           scope: Database["public"]["Enums"]["post_scope"]
@@ -1432,6 +1433,7 @@ export type Database = {
           image_url?: string | null
           is_announcement?: boolean
           is_reel?: boolean
+          media?: Json
           org_id?: string | null
           posted_as_org?: boolean
           scope?: Database["public"]["Enums"]["post_scope"]
@@ -1451,6 +1453,7 @@ export type Database = {
           image_url?: string | null
           is_announcement?: boolean
           is_reel?: boolean
+          media?: Json
           org_id?: string | null
           posted_as_org?: boolean
           scope?: Database["public"]["Enums"]["post_scope"]

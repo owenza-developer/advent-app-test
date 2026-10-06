@@ -19,6 +19,7 @@ export type FeedPost = {
   image_url: string | null;
   video_url?: string | null;
   is_reel?: boolean;
+  media?: unknown;
   scope: "public" | "church" | "department";
   created_at: string;
   posted_as_org?: boolean | null;
@@ -47,6 +48,49 @@ function ScopeIcon({ scope }: { scope: FeedPost["scope"] }) {
   if (scope === "public") return <Globe2 className="h-3 w-3" />;
   if (scope === "church") return <Church className="h-3 w-3" />;
   return <Users className="h-3 w-3" />;
+}
+
+type MediaItem = { url: string; kind: "image" | "video" };
+
+function MediaCarousel({ post }: { post: FeedPost }) {
+  const [active, setActive] = useState(0);
+  let items: MediaItem[] = Array.isArray(post.media) ? (post.media as MediaItem[]).filter((m) => m?.url) : [];
+  if (!items.length) {
+    if (post.image_url) items = [{ url: post.image_url, kind: "image" }];
+    else if (post.video_url) items = [{ url: post.video_url, kind: "video" }];
+  }
+  if (!items.length) return null;
+  return (
+    <div className="relative w-full bg-black">
+      <div
+        className="flex aspect-[4/5] w-full snap-x snap-mandatory overflow-x-auto sm:aspect-square [scrollbar-width:none]"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setActive(Math.round(el.scrollLeft / el.clientWidth));
+        }}
+      >
+        {items.map((m, i) => (
+          <div key={i} className="h-full w-full shrink-0 snap-center">
+            {m.kind === "video"
+              ? <video src={m.url} controls playsInline className="h-full w-full object-cover" />
+              : <img src={m.url} alt="" loading="lazy" className="h-full w-full object-cover" />}
+          </div>
+        ))}
+      </div>
+      {items.length > 1 && (
+        <>
+          <span className="absolute right-3 top-3 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">
+            {active + 1}/{items.length}
+          </span>
+          <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1">
+            {items.map((_, i) => (
+              <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === active ? "bg-white" : "bg-white/50"}`} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
 
 export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserId: string }) {
@@ -222,17 +266,8 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
       </div>
 
 
-      {/* media — same frame for every post, fits phone and desktop */}
-      {(post.image_url || post.video_url) && (
-        <div className="relative w-full overflow-hidden bg-black sm:rounded-none">
-          <div className="mx-auto flex aspect-[4/5] w-full items-center justify-center sm:aspect-square">
-            {post.image_url && <img src={post.image_url} alt="" className="h-full w-full object-cover" />}
-            {post.video_url && (
-              <video src={post.video_url} controls playsInline className="h-full w-full object-cover" />
-            )}
-          </div>
-        </div>
-      )}
+      {/* media — swipeable carousel like Instagram */}
+      <MediaCarousel post={post} />
 
       {/* actions */}
       <div className="flex items-center gap-4 px-3 pt-2.5">

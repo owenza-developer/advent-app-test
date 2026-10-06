@@ -96,7 +96,6 @@ function SavedPage() {
   const tabs: { id: Tab; label: string }[] = [
     { id: "posts", label: `Posts${posts.length ? ` (${posts.length})` : ""}` },
     { id: "verses", label: `Verses${verses.length ? ` (${verses.length})` : ""}` },
-    { id: "hymns", label: `Hymns${hymns.length ? ` (${hymns.length})` : ""}` },
   ];
 
   return (

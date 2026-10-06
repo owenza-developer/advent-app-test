@@ -15,9 +15,8 @@ export function Composer({ userId, churchId, onPosted, reelMode = false, groupId
   userId: string; churchId: string | null; onPosted: () => void; reelMode?: boolean; groupId?: string | null; initialScope?: Scope; initialDepartmentId?: string | null;
 }) {
   const [content, setContent] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [fileKind, setFileKind] = useState<"image" | "video" | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [files, setFiles] = useState<{ file: File; kind: "image" | "video"; preview: string }[]>([]);
+  const fileKind = files.length === 1 ? files[0].kind : files.length ? "image" : null;
   const [scope, setScope] = useState<Scope>(groupId ? "public" : (initialScope ?? "public"));
   const [departmentId, setDepartmentId] = useState<string | null>(initialDepartmentId);
   const [departments, setDepartments] = useState<Dept[]>([]);
@@ -25,7 +24,6 @@ export function Composer({ userId, churchId, onPosted, reelMode = false, groupId
   const [busy, setBusy] = useState(false);
   const managedOrgs = useManagedOrgs(userId);
   const [asOrg, setAsOrg] = useState<string>("me");
-
 
   useEffect(() => {
     supabase.from("user_departments").select("department_id, departments(id, name)").eq("user_id", userId)
@@ -36,34 +34,56 @@ export function Composer({ userId, churchId, onPosted, reelMode = false, groupId
       });
   }, [userId, initialDepartmentId]);
 
-  function onFile(f: File | null, kind: "image" | "video" | null) {
-    setFile(f); setFileKind(kind);
-    if (preview) URL.revokeObjectURL(preview);
-    setPreview(f ? URL.createObjectURL(f) : null);
-    if (kind === "video") setIsReel(true);
+  function addFiles(list: FileList | null) {
+    if (!list) return;
+    const added = Array.from(list).map((f) => ({
+      file: f,
+      kind: (f.type.startsWith("video") ? "video" : "image") as "image" | "video",
+      preview: URL.createObjectURL(f),
+    }));
+    setFiles((prev) => {
+      const next = [...prev, ...added].slice(0, 10);
+      if (next.length === 1 && next[0].kind === "video") setIsReel(true);
+      else if (next.length > 1) setIsReel(false);
+      return next;
+    });
+  }
+
+  function removeFile(i: number) {
+    setFiles((prev) => {
+      URL.revokeObjectURL(prev[i].preview);
+      return prev.filter((_, j) => j !== i);
+    });
+  }
+
+  function clearFiles() {
+    files.forEach((f) => URL.revokeObjectURL(f.preview));
+    setFiles([]);
   }
 
   async function submit() {
-    if (!content.trim() && !file) return;
+    if (!content.trim() && !files.length) return;
     setBusy(true);
     try {
-      let image_url: string | null = null;
-      let video_url: string | null = null;
-      if (file) {
-        const ext = file.name.split(".").pop() ?? (fileKind === "video" ? "mp4" : "jpg");
-        const path = `${userId}/${Date.now()}.${ext}`;
-        const { error: upErr } = await supabase.storage.from("post-media").upload(path, file);
+      const media: { url: string; kind: "image" | "video" }[] = [];
+      for (const [i, f] of files.entries()) {
+        const ext = f.file.name.split(".").pop() ?? (f.kind === "video" ? "mp4" : "jpg");
+        const path = `${userId}/${Date.now()}-${i}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("post-media").upload(path, f.file);
         if (upErr) throw upErr;
         const { data: signed } = await supabase.storage.from("post-media").createSignedUrl(path, 60 * 60 * 24 * 365);
-        if (fileKind === "video") video_url = signed?.signedUrl ?? null;
-        else image_url = signed?.signedUrl ?? null;
+        if (signed?.signedUrl) media.push({ url: signed.signedUrl, kind: f.kind });
       }
+      const first = media[0];
+      const image_url = first?.kind === "image" ? first.url : null;
+      const video_url = first?.kind === "video" ? first.url : null;
       const row = {
         author_id: userId,
         content: content.trim() || null,
         image_url,
         video_url,
-        is_reel: !!video_url && isReel,
+        media,
+        is_reel: media.length === 1 && !!video_url && isReel,
         scope: groupId ? "public" : scope,
         church_id: !groupId && scope === "church" ? churchId : null,
         department_id: !groupId && scope === "department" ? departmentId : null,
@@ -75,9 +95,9 @@ export function Composer({ userId, churchId, onPosted, reelMode = false, groupId
       const { error } = await (supabase.from("posts") as any).insert(row);
       if (error) throw error;
       setContent("");
-      onFile(null, null);
+      clearFiles();
       onPosted();
-      toast.success(video_url && isReel ? "Reel posted" : "Posted");
+      toast.success(row.is_reel ? "Reel posted" : "Posted");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not post");
     } finally { setBusy(false); }
@@ -104,24 +124,28 @@ export function Composer({ userId, churchId, onPosted, reelMode = false, groupId
         className="border-0 shadow-none focus-visible:ring-0 resize-none p-2"
       />
 
-      {preview && (
-        <div className="relative mt-2">
-          {fileKind === "video"
-            ? <video src={preview} controls className="max-h-80 w-full rounded-md bg-black" />
-            : <img src={preview} alt="preview" className="max-h-72 w-full rounded-md object-cover" />}
-          <button type="button" onClick={() => onFile(null, null)} className="absolute right-2 top-2 rounded-full bg-black/60 p-1 text-white">
-            <X className="h-4 w-4" />
-          </button>
+      {files.length > 0 && (
+        <div className="mt-2 flex snap-x gap-2 overflow-x-auto pb-1">
+          {files.map((f, i) => (
+            <div key={f.preview} className="relative h-28 w-28 shrink-0 snap-start overflow-hidden rounded-xl bg-black">
+              {f.kind === "video"
+                ? <video src={f.preview} className="h-full w-full object-cover" muted />
+                : <img src={f.preview} alt="" className="h-full w-full object-cover" />}
+              <button type="button" onClick={() => removeFile(i)} aria-label="Remove" className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white">
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
         </div>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-2 border-t pt-2">
         <label className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-sm hover:bg-accent">
-          <ImagePlus className="h-4 w-4 text-primary" /> Photo
-          <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null, "image")} />
+          <ImagePlus className="h-4 w-4 text-primary" /> Photos
+          <input type="file" accept="image/*,video/*" multiple className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         </label>
         <label className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-sm hover:bg-accent">
           <Video className="h-4 w-4 text-primary" /> Video
-          <input type="file" accept="video/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null, "video")} />
+          <input type="file" accept="video/*" className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         </label>
         {fileKind === "video" && (
           <label className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-accent">
@@ -149,7 +173,7 @@ export function Composer({ userId, churchId, onPosted, reelMode = false, groupId
               </SelectContent>
             </Select>
           )}
-          <Button size="sm" onClick={submit} disabled={busy || (!content.trim() && !file)}>
+          <Button size="sm" onClick={submit} disabled={busy || (!content.trim() && !files.length)}>
             {busy ? "Posting…" : "Post"}
           </Button>
         </div>

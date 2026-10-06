@@ -49,7 +49,7 @@ function Index() {
     setLoading(true);
     const { data: raw } = await supabase
       .from("posts")
-      .select("id, author_id, content, image_url, video_url, is_reel, scope, created_at, org_id, posted_as_org")
+      .select("id, author_id, content, image_url, video_url, media, is_reel, scope, created_at, org_id, posted_as_org")
       .is("group_id", null)
       .order("created_at", { ascending: false })
       .limit(50);
