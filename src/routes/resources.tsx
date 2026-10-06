@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, Music4, Bookmark } from "lucide-react";
+import { BookOpen, Trophy, Bookmark } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 
 export const Route = createFileRoute("/resources")({
@@ -18,8 +18,8 @@ export const Route = createFileRoute("/resources")({
 
 const items = [
   { to: "/bible", icon: BookOpen, title: "Bible", desc: "Read, search, bookmark and listen — always free." },
-  { to: "/hymns", icon: Music4, title: "Hymns", desc: "Hymn collections in multiple languages." },
-  { to: "/saved", icon: Bookmark, title: "Saved", desc: "Your saved posts, verses and favourite hymns." },
+  { to: "/quiz", icon: Trophy, title: "Bible Game", desc: "Timed scripture questions and a leaderboard." },
+  { to: "/saved", icon: Bookmark, title: "Saved", desc: "Your saved posts and verses." },
 ] as const;
 
 function ResourcesPage() {
