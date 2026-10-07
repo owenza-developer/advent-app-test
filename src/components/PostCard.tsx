@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { MessageCircle, Globe2, Church, Users, Bookmark, Share2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { MessageCircle, Globe2, Church, Users, Bookmark, Share2, MoreHorizontal, Pencil, Trash2, Flag } from "lucide-react";
 import { ReactionBar } from "@/components/ReactionBar";
+import { reportContent } from "@/lib/report";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
