@@ -262,6 +262,18 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+        {!isOwn && (
+          <DropdownMenu>
+            <DropdownMenuTrigger aria-label="Post options" className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-accent">
+              <MoreHorizontal className="h-5 w-5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="rounded-2xl border-border/40 soft-shadow">
+              <DropdownMenuItem onClick={() => reportContent(post.is_reel ? "reel" : "post", post.id, post.author_id)}>
+                <Flag className="mr-2 h-4 w-4" /> Report
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
 
       </div>
 
