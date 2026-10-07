@@ -32,6 +32,25 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
     return () => sub.subscription.unsubscribe();
   }, []);
   usePresence(uid);
+
+  // Enforce suspensions, bans and forced sign-outs set by administrators.
+  useEffect(() => {
+    if (!uid) return;
+    supabase.from("user_moderation").select("status, suspended_until, force_logout_at").eq("user_id", uid).maybeSingle()
+      .then(async ({ data }) => {
+        if (!data) return;
+        const { data: u } = await supabase.auth.getUser();
+        const signedInAt = u.user?.last_sign_in_at ? new Date(u.user.last_sign_in_at).getTime() : 0;
+        const suspended = data.status === "suspended" && (!data.suspended_until || new Date(data.suspended_until) > new Date());
+        const forced = data.force_logout_at && new Date(data.force_logout_at).getTime() > signedInAt;
+        if (forced && !suspended && data.status !== "banned") {
+          await supabase.auth.signOut();
+          navigate({ to: "/auth" });
+        } else if (data.status === "banned" || suspended) {
+          navigate({ to: "/appeal" });
+        }
+      });
+  }, [uid, navigate]);
   const { isPlatformAdmin } = usePlatformRole(uid);
 
 

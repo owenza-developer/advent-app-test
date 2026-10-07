@@ -26,6 +26,7 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as DepartmentsRouteImport } from './routes/departments'
 import { Route as BibleRouteImport } from './routes/bible'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AppealRouteImport } from './routes/appeal'
 import { Route as AdventAiRouteImport } from './routes/advent-ai'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -124,6 +125,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppealRoute = AppealRouteImport.update({
+  id: '/appeal',
+  path: '/appeal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdventAiRoute = AdventAiRouteImport.update({
   id: '/advent-ai',
   path: '/advent-ai',
@@ -189,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
+  '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
   '/departments': typeof DepartmentsRoute
@@ -220,6 +227,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
+  '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
   '/departments': typeof DepartmentsRoute
@@ -252,6 +260,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/advent-ai': typeof AdventAiRoute
+  '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
   '/departments': typeof DepartmentsRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/advent-ai'
+    | '/appeal'
     | '/auth'
     | '/bible'
     | '/departments'
@@ -316,6 +326,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/advent-ai'
+    | '/appeal'
     | '/auth'
     | '/bible'
     | '/departments'
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/advent-ai'
+    | '/appeal'
     | '/auth'
     | '/bible'
     | '/departments'
@@ -379,6 +391,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AdventAiRoute: typeof AdventAiRoute
+  AppealRoute: typeof AppealRoute
   AuthRoute: typeof AuthRoute
   BibleRoute: typeof BibleRoute
   DepartmentsRoute: typeof DepartmentsRoute
@@ -524,6 +537,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/appeal': {
+      id: '/appeal'
+      path: '/appeal'
+      fullPath: '/appeal'
+      preLoaderRoute: typeof AppealRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/advent-ai': {
       id: '/advent-ai'
       path: '/advent-ai'
@@ -659,6 +679,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AdventAiRoute: AdventAiRoute,
+  AppealRoute: AppealRoute,
   AuthRoute: AuthRoute,
   BibleRoute: BibleRoute,
   DepartmentsRoute: DepartmentsRoute,

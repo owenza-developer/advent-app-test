@@ -23,6 +23,9 @@ export type Database = {
           entity_id: string | null
           entity_type: string | null
           id: string
+          new_status: string | null
+          previous_status: string | null
+          reason: string | null
         }
         Insert: {
           action: string
@@ -32,6 +35,9 @@ export type Database = {
           entity_id?: string | null
           entity_type?: string | null
           id?: string
+          new_status?: string | null
+          previous_status?: string | null
+          reason?: string | null
         }
         Update: {
           action?: string
@@ -41,6 +47,9 @@ export type Database = {
           entity_id?: string | null
           entity_type?: string | null
           id?: string
+          new_status?: string | null
+          previous_status?: string | null
+          reason?: string | null
         }
         Relationships: []
       }
@@ -140,6 +149,7 @@ export type Database = {
       }
       content_reports: {
         Row: {
+          admin_notes: string | null
           created_at: string
           detail: string | null
           entity_id: string
@@ -147,9 +157,13 @@ export type Database = {
           id: string
           reason: string
           reporter_id: string
+          resolved_at: string | null
+          resolved_by: string | null
           status: string
+          target_user_id: string | null
         }
         Insert: {
+          admin_notes?: string | null
           created_at?: string
           detail?: string | null
           entity_id: string
@@ -157,9 +171,13 @@ export type Database = {
           id?: string
           reason: string
           reporter_id: string
+          resolved_at?: string | null
+          resolved_by?: string | null
           status?: string
+          target_user_id?: string | null
         }
         Update: {
+          admin_notes?: string | null
           created_at?: string
           detail?: string | null
           entity_id?: string
@@ -167,7 +185,10 @@ export type Database = {
           id?: string
           reason?: string
           reporter_id?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
           status?: string
+          target_user_id?: string | null
         }
         Relationships: []
       }
@@ -865,6 +886,95 @@ export type Database = {
           },
         ]
       }
+      moderation_actions: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          new_status: string | null
+          previous_status: string | null
+          reason: string | null
+          report_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          new_status?: string | null
+          previous_status?: string | null
+          reason?: string | null
+          report_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          new_status?: string | null
+          previous_status?: string | null
+          reason?: string | null
+          report_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      moderation_appeals: {
+        Row: {
+          action_id: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision: string | null
+          decision_note: string | null
+          id: string
+          message: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          action_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          decision_note?: string | null
+          id?: string
+          message: string
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          action_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          decision_note?: string | null
+          id?: string
+          message?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderation_appeals_action_id_fkey"
+            columns: ["action_id"]
+            isOneToOne: false
+            referencedRelation: "moderation_actions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           actor_id: string | null
@@ -1312,6 +1422,7 @@ export type Database = {
           created_at: string
           id: string
           post_id: string
+          removed_at: string | null
         }
         Insert: {
           author_id: string
@@ -1319,6 +1430,7 @@ export type Database = {
           created_at?: string
           id?: string
           post_id: string
+          removed_at?: string | null
         }
         Update: {
           author_id?: string
@@ -1326,6 +1438,7 @@ export type Database = {
           created_at?: string
           id?: string
           post_id?: string
+          removed_at?: string | null
         }
         Relationships: [
           {
@@ -1416,6 +1529,7 @@ export type Database = {
           media: Json
           org_id: string | null
           posted_as_org: boolean
+          removed_at: string | null
           scope: Database["public"]["Enums"]["post_scope"]
           updated_at: string
           video_url: string | null
@@ -1436,6 +1550,7 @@ export type Database = {
           media?: Json
           org_id?: string | null
           posted_as_org?: boolean
+          removed_at?: string | null
           scope?: Database["public"]["Enums"]["post_scope"]
           updated_at?: string
           video_url?: string | null
@@ -1456,6 +1571,7 @@ export type Database = {
           media?: Json
           org_id?: string | null
           posted_as_org?: boolean
+          removed_at?: string | null
           scope?: Database["public"]["Enums"]["post_scope"]
           updated_at?: string
           video_url?: string | null
@@ -1725,6 +1841,7 @@ export type Database = {
           media_kind: string
           media_url: string
           org_id: string | null
+          removed_at: string | null
           source_post_id: string | null
         }
         Insert: {
@@ -1740,6 +1857,7 @@ export type Database = {
           media_kind?: string
           media_url: string
           org_id?: string | null
+          removed_at?: string | null
           source_post_id?: string | null
         }
         Update: {
@@ -1755,6 +1873,7 @@ export type Database = {
           media_kind?: string
           media_url?: string
           org_id?: string | null
+          removed_at?: string | null
           source_post_id?: string | null
         }
         Relationships: [
@@ -1901,6 +2020,42 @@ export type Database = {
           },
         ]
       }
+      user_moderation: {
+        Row: {
+          disabled_features: string[]
+          force_logout_at: string | null
+          reason: string | null
+          status: string
+          suspended_until: string | null
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+          warnings_count: number
+        }
+        Insert: {
+          disabled_features?: string[]
+          force_logout_at?: string | null
+          reason?: string | null
+          status?: string
+          suspended_until?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+          warnings_count?: number
+        }
+        Update: {
+          disabled_features?: string[]
+          force_logout_at?: string | null
+          reason?: string | null
+          status?: string
+          suspended_until?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+          warnings_count?: number
+        }
+        Relationships: []
+      }
       user_phones: {
         Row: {
           created_at: string
@@ -1928,6 +2083,37 @@ export type Database = {
     }
     Functions: {
       accept_group_invite: { Args: { _invite: string }; Returns: string }
+      admin_can: { Args: { _area: string; _user: string }; Returns: boolean }
+      admin_decide_appeal: {
+        Args: { _appeal: string; _decision: string; _note?: string }
+        Returns: undefined
+      }
+      admin_moderate_content: {
+        Args: {
+          _action: string
+          _id: string
+          _reason?: string
+          _report?: string
+          _type: string
+        }
+        Returns: undefined
+      }
+      admin_moderate_user: {
+        Args: {
+          _action: string
+          _days?: number
+          _features?: string[]
+          _reason?: string
+          _report?: string
+          _user: string
+        }
+        Returns: undefined
+      }
+      admin_stats: { Args: { _from: string; _to: string }; Returns: Json }
+      admin_update_report: {
+        Args: { _note?: string; _report: string; _status: string }
+        Returns: undefined
+      }
       approve_join_request: { Args: { _req: string }; Returns: undefined }
       can_manage_stream: {
         Args: { _stream: string; _user: string }
@@ -2005,6 +2191,7 @@ export type Database = {
         Returns: undefined
       }
       start_dm: { Args: { _other: string }; Returns: string }
+      user_can: { Args: { _feature: string; _user: string }; Returns: boolean }
       username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
@@ -2018,7 +2205,16 @@ export type Database = {
         | "general_conference"
         | "union_conference"
       org_role_enum: "admin" | "moderator" | "member"
-      platform_role: "super_admin" | "admin" | "moderator"
+      platform_role:
+        | "super_admin"
+        | "admin"
+        | "moderator"
+        | "moderation_admin"
+        | "user_admin"
+        | "content_admin"
+        | "org_admin"
+        | "event_admin"
+        | "support_admin"
       post_scope: "public" | "church" | "department" | "group"
     }
     CompositeTypes: {
@@ -2158,7 +2354,17 @@ export const Constants = {
         "union_conference",
       ],
       org_role_enum: ["admin", "moderator", "member"],
-      platform_role: ["super_admin", "admin", "moderator"],
+      platform_role: [
+        "super_admin",
+        "admin",
+        "moderator",
+        "moderation_admin",
+        "user_admin",
+        "content_admin",
+        "org_admin",
+        "event_admin",
+        "support_admin",
+      ],
       post_scope: ["public", "church", "department", "group"],
     },
   },

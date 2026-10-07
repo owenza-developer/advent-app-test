@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { MessageCircle, Globe2, Church, Users, Bookmark, Share2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { MessageCircle, Globe2, Church, Users, Bookmark, Share2, MoreHorizontal, Pencil, Trash2, Flag } from "lucide-react";
 import { ReactionBar } from "@/components/ReactionBar";
+import { reportContent } from "@/lib/report";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -258,6 +259,18 @@ export function PostCard({ post, currentUserId }: { post: FeedPost; currentUserI
               </DropdownMenuItem>
               <DropdownMenuItem onClick={removePost} className="text-destructive focus:text-destructive">
                 <Trash2 className="mr-2 h-4 w-4" /> Delete post
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        {!isOwn && (
+          <DropdownMenu>
+            <DropdownMenuTrigger aria-label="Post options" className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-accent">
+              <MoreHorizontal className="h-5 w-5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="rounded-2xl border-border/40 soft-shadow">
+              <DropdownMenuItem onClick={() => reportContent(post.is_reel ? "reel" : "post", post.id, post.author_id)}>
+                <Flag className="mr-2 h-4 w-4" /> Report
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
