@@ -43,9 +43,11 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
         const signedInAt = u.user?.last_sign_in_at ? new Date(u.user.last_sign_in_at).getTime() : 0;
         const suspended = data.status === "suspended" && (!data.suspended_until || new Date(data.suspended_until) > new Date());
         const forced = data.force_logout_at && new Date(data.force_logout_at).getTime() > signedInAt;
-        if (data.status === "banned" || suspended || forced) {
+        if (forced && !suspended && data.status !== "banned") {
           await supabase.auth.signOut();
           navigate({ to: "/auth" });
+        } else if (data.status === "banned" || suspended) {
+          navigate({ to: "/appeal" });
         }
       });
   }, [uid, navigate]);
