@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-export type PlatformRole = "super_admin" | "admin" | "moderator";
+export type PlatformRole = "super_admin" | "admin" | "moderator" | "moderation_admin" | "user_admin" | "content_admin" | "org_admin" | "event_admin" | "support_admin";
 
 export const ORG_KINDS = [
   { value: "church", label: "Local church" },
