@@ -323,6 +323,32 @@ function StoryViewer({
 
   useEffect(() => { setSlide(0); setProgress(0); }, [index]);
 
+  // Record the view, and load the viewer list when the owner is watching.
+  const [viewers, setViewers] = useState<{ name: string; avatar: string | null; id: string }[] | null>(null);
+  const [showViewers, setShowViewers] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    setViewers(null);
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const me = u.user?.id;
+      if (!me) return;
+      if (me !== story.author_id) {
+        await (supabase.from("story_views") as any).upsert({ story_id: story.id, viewer_id: me }, { onConflict: "story_id,viewer_id", ignoreDuplicates: true });
+        return;
+      }
+      const { data: v } = await supabase.from("story_views").select("viewer_id").eq("story_id", story.id);
+      const ids = (v ?? []).map((r) => r.viewer_id);
+      let list: { name: string; avatar: string | null; id: string }[] = [];
+      if (ids.length) {
+        const { data: profs } = await supabase.from("profiles").select("id, display_name, avatar_url").in("id", ids);
+        list = (profs ?? []).map((p) => ({ id: p.id, name: p.display_name, avatar: p.avatar_url }));
+      }
+      if (!cancelled) setViewers(list);
+    })();
+    return () => { cancelled = true; };
+  }, [story.id, story.author_id]);
+
   const next = useCallback(() => {
     if (slide + 1 < items.length) { setSlide((s) => s + 1); setProgress(0); return; }
     if (index + 1 < stories.length) { onIndex(index + 1); return; }
@@ -385,6 +411,26 @@ function StoryViewer({
         <button aria-label="Next" className="absolute inset-y-0 right-0 w-2/3" onClick={next} />
       </div>
 
+      {viewers && (
+        <button
+          onClick={() => { setShowViewers((v) => !v); setPaused((p) => !p); }}
+          className="absolute bottom-3 left-3 z-30 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium text-white"
+        >
+          👁 {viewers.length} {viewers.length === 1 ? "viewer" : "viewers"}
+        </button>
+      )}
+      {showViewers && viewers && (
+        <div className="absolute inset-x-0 bottom-0 z-40 max-h-[50%] overflow-y-auto rounded-t-3xl bg-card p-4">
+          <p className="mb-2 text-sm font-semibold">Seen by</p>
+          {viewers.length === 0 && <p className="text-sm text-muted-foreground">No views yet.</p>}
+          {viewers.map((v) => (
+            <div key={v.id} className="flex items-center gap-2 py-1.5">
+              <Avatar src={v.avatar} name={v.name} seed={v.id} size="sm" />
+              <span className="text-sm">{v.name}</span>
+            </div>
+          ))}
+        </div>
+      )}
       {story.audio_url && <audio src={story.audio_url} autoPlay loop className="hidden" />}
       {!story.background && story.caption && (
         <p className="absolute inset-x-0 bottom-10 px-6 text-center text-sm text-white">{story.caption}</p>
