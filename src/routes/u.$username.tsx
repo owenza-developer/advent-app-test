@@ -22,6 +22,7 @@ function UserProfile() {
   const [prof, setProf] = useState<Prof | null>(null);
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [following, setFollowing] = useState(false);
+  const [hasStory, setHasStory] = useState(false);
   const [counts, setCounts] = useState({ posts: 0, followers: 0, following: 0 });
   const [busyMsg, setBusyMsg] = useState(false);
 
@@ -43,6 +44,8 @@ function UserProfile() {
         supabase.from("follows").select("id", { count: "exact", head: true }).eq("target_type", "user").eq("target_id", p.id),
         supabase.from("follows").select("id", { count: "exact", head: true }).eq("follower_id", p.id),
       ]);
+      const { data: act } = await supabase.rpc("users_with_active_story", { _ids: [p.id] });
+      setHasStory(Array.isArray(act) && act.length > 0);
       setCounts({ posts: pc.count ?? 0, followers: fc.count ?? 0, following: gc.count ?? 0 });
 
       if (u.user.id !== p.id) {
@@ -85,9 +88,20 @@ function UserProfile() {
       <div className="space-y-3">
         <Card className="p-4">
           <div className="flex items-center gap-4">
-            <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-full bg-primary/15 text-2xl font-semibold text-primary">
-              {prof.avatar_url ? <img src={prof.avatar_url} alt="" className="h-full w-full object-cover" /> : initial}
-            </div>
+            <button
+              type="button"
+              aria-label={hasStory ? "View story" : "Profile photo"}
+              onClick={() => {
+                if (!hasStory) return;
+                if (isMe || following) navigate({ to: "/" });
+                else toast("Follow to see their story");
+              }}
+              className={`shrink-0 rounded-full p-[3px] ${hasStory ? "grad-brand" : ""}`}
+            >
+              <span className="grid h-20 w-20 place-items-center overflow-hidden rounded-full border-2 border-background bg-primary/15 text-2xl font-semibold text-primary">
+                {prof.avatar_url ? <img src={prof.avatar_url} alt="" className="h-full w-full object-cover" /> : initial}
+              </span>
+            </button>
             <div className="min-w-0 flex-1">
               <p className="truncate text-lg font-semibold">{prof.display_name}</p>
               <p className="truncate text-sm text-muted-foreground">@{prof.username}</p>

@@ -9,130 +9,41 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SavedRouteImport } from './routes/saved'
-import { Route as ResourcesRouteImport } from './routes/resources'
-import { Route as ReelsRouteImport } from './routes/reels'
-import { Route as QuizRouteImport } from './routes/quiz'
-import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as PeopleRouteImport } from './routes/people'
-import { Route as OrganizationsRouteImport } from './routes/organizations'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as OfficialRouteImport } from './routes/official'
-import { Route as NotificationsRouteImport } from './routes/notifications'
-import { Route as MessagesRouteImport } from './routes/messages'
-import { Route as LiveRouteImport } from './routes/live'
-import { Route as GroupsRouteImport } from './routes/groups'
-import { Route as EventsRouteImport } from './routes/events'
-import { Route as DepartmentsRouteImport } from './routes/departments'
-import { Route as BibleRouteImport } from './routes/bible'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AppealRouteImport } from './routes/appeal'
-import { Route as AdventAiRouteImport } from './routes/advent-ai'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as UUsernameRouteImport } from './routes/u.$username'
-import { Route as OrgSlugRouteImport } from './routes/org.$slug'
-import { Route as MessagesIdRouteImport } from './routes/messages.$id'
-import { Route as LiveIdRouteImport } from './routes/live.$id'
-import { Route as GSlugRouteImport } from './routes/g.$slug'
-import { Route as EventsIdRouteImport } from './routes/events.$id'
-import { Route as DIdRouteImport } from './routes/d.$id'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdventAiRouteImport } from './routes/advent-ai'
+import { Route as AppealRouteImport } from './routes/appeal'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BibleRouteImport } from './routes/bible'
+import { Route as DepartmentsRouteImport } from './routes/departments'
+import { Route as EventsRouteImport } from './routes/events'
+import { Route as GroupsRouteImport } from './routes/groups'
+import { Route as LiveRouteImport } from './routes/live'
+import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as OfficialRouteImport } from './routes/official'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as OrganizationsRouteImport } from './routes/organizations'
+import { Route as PeopleRouteImport } from './routes/people'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as QuizRouteImport } from './routes/quiz'
+import { Route as ReelsRouteImport } from './routes/reels'
+import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as SavedRouteImport } from './routes/saved'
+import { Route as AdventAiIdRouteImport } from './routes/advent-ai.$id'
 import { Route as CallRoomRouteImport } from './routes/call.$room'
+import { Route as DIdRouteImport } from './routes/d.$id'
+import { Route as EventsIdRouteImport } from './routes/events.$id'
+import { Route as GSlugRouteImport } from './routes/g.$slug'
+import { Route as LiveIdRouteImport } from './routes/live.$id'
+import { Route as MessagesIdRouteImport } from './routes/messages.$id'
+import { Route as OrgSlugRouteImport } from './routes/org.$slug'
+import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as OrgSlugDashboardRouteImport } from './routes/org.$slug.dashboard'
 
-const SavedRoute = SavedRouteImport.update({
-  id: '/saved',
-  path: '/saved',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResourcesRoute = ResourcesRouteImport.update({
-  id: '/resources',
-  path: '/resources',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReelsRoute = ReelsRouteImport.update({
-  id: '/reels',
-  path: '/reels',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const QuizRoute = QuizRouteImport.update({
-  id: '/quiz',
-  path: '/quiz',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfileRoute = ProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PeopleRoute = PeopleRouteImport.update({
-  id: '/people',
-  path: '/people',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OrganizationsRoute = OrganizationsRouteImport.update({
-  id: '/organizations',
-  path: '/organizations',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OfficialRoute = OfficialRouteImport.update({
-  id: '/official',
-  path: '/official',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotificationsRoute = NotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MessagesRoute = MessagesRouteImport.update({
-  id: '/messages',
-  path: '/messages',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LiveRoute = LiveRouteImport.update({
-  id: '/live',
-  path: '/live',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GroupsRoute = GroupsRouteImport.update({
-  id: '/groups',
-  path: '/groups',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EventsRoute = EventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DepartmentsRoute = DepartmentsRouteImport.update({
-  id: '/departments',
-  path: '/departments',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BibleRoute = BibleRouteImport.update({
-  id: '/bible',
-  path: '/bible',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppealRoute = AppealRouteImport.update({
-  id: '/appeal',
-  path: '/appeal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdventAiRoute = AdventAiRouteImport.update({
-  id: '/advent-ai',
-  path: '/advent-ai',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -140,34 +51,114 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdventAiRoute = AdventAiRouteImport.update({
+  id: '/advent-ai',
+  path: '/advent-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UUsernameRoute = UUsernameRouteImport.update({
-  id: '/u/$username',
-  path: '/u/$username',
+const AppealRoute = AppealRouteImport.update({
+  id: '/appeal',
+  path: '/appeal',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrgSlugRoute = OrgSlugRouteImport.update({
-  id: '/org/$slug',
-  path: '/org/$slug',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MessagesIdRoute = MessagesIdRouteImport.update({
+const BibleRoute = BibleRouteImport.update({
+  id: '/bible',
+  path: '/bible',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DepartmentsRoute = DepartmentsRouteImport.update({
+  id: '/departments',
+  path: '/departments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsRoute = GroupsRouteImport.update({
+  id: '/groups',
+  path: '/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveRoute = LiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfficialRoute = OfficialRouteImport.update({
+  id: '/official',
+  path: '/official',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizationsRoute = OrganizationsRouteImport.update({
+  id: '/organizations',
+  path: '/organizations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PeopleRoute = PeopleRouteImport.update({
+  id: '/people',
+  path: '/people',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReelsRoute = ReelsRouteImport.update({
+  id: '/reels',
+  path: '/reels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdventAiIdRoute = AdventAiIdRouteImport.update({
   id: '/$id',
   path: '/$id',
-  getParentRoute: () => MessagesRoute,
+  getParentRoute: () => AdventAiRoute,
 } as any)
-const LiveIdRoute = LiveIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => LiveRoute,
+const CallRoomRoute = CallRoomRouteImport.update({
+  id: '/call/$room',
+  path: '/call/$room',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const GSlugRoute = GSlugRouteImport.update({
-  id: '/g/$slug',
-  path: '/g/$slug',
+const DIdRoute = DIdRouteImport.update({
+  id: '/d/$id',
+  path: '/d/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsIdRoute = EventsIdRouteImport.update({
@@ -175,14 +166,29 @@ const EventsIdRoute = EventsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => EventsRoute,
 } as any)
-const DIdRoute = DIdRouteImport.update({
-  id: '/d/$id',
-  path: '/d/$id',
+const GSlugRoute = GSlugRouteImport.update({
+  id: '/g/$slug',
+  path: '/g/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CallRoomRoute = CallRoomRouteImport.update({
-  id: '/call/$room',
-  path: '/call/$room',
+const LiveIdRoute = LiveIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => LiveRoute,
+} as any)
+const MessagesIdRoute = MessagesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => MessagesRoute,
+} as any)
+const OrgSlugRoute = OrgSlugRouteImport.update({
+  id: '/org/$slug',
+  path: '/org/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UUsernameRoute = UUsernameRouteImport.update({
+  id: '/u/$username',
+  path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrgSlugDashboardRoute = OrgSlugDashboardRouteImport.update({
@@ -194,7 +200,7 @@ const OrgSlugDashboardRoute = OrgSlugDashboardRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/advent-ai': typeof AdventAiRoute
+  '/advent-ai': typeof AdventAiRouteWithChildren
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
@@ -213,6 +219,7 @@ export interface FileRoutesByFullPath {
   '/reels': typeof ReelsRoute
   '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
+  '/advent-ai/$id': typeof AdventAiIdRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
@@ -226,7 +233,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/advent-ai': typeof AdventAiRoute
+  '/advent-ai': typeof AdventAiRouteWithChildren
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
@@ -245,6 +252,7 @@ export interface FileRoutesByTo {
   '/reels': typeof ReelsRoute
   '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
+  '/advent-ai/$id': typeof AdventAiIdRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
@@ -259,7 +267,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/advent-ai': typeof AdventAiRoute
+  '/advent-ai': typeof AdventAiRouteWithChildren
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   '/reels': typeof ReelsRoute
   '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
+  '/advent-ai/$id': typeof AdventAiIdRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
@@ -312,6 +321,7 @@ export interface FileRouteTypes {
     | '/reels'
     | '/resources'
     | '/saved'
+    | '/advent-ai/$id'
     | '/call/$room'
     | '/d/$id'
     | '/events/$id'
@@ -344,6 +354,7 @@ export interface FileRouteTypes {
     | '/reels'
     | '/resources'
     | '/saved'
+    | '/advent-ai/$id'
     | '/call/$room'
     | '/d/$id'
     | '/events/$id'
@@ -376,6 +387,7 @@ export interface FileRouteTypes {
     | '/reels'
     | '/resources'
     | '/saved'
+    | '/advent-ai/$id'
     | '/call/$room'
     | '/d/$id'
     | '/events/$id'
@@ -390,7 +402,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
-  AdventAiRoute: typeof AdventAiRoute
+  AdventAiRoute: typeof AdventAiRouteWithChildren
   AppealRoute: typeof AppealRoute
   AuthRoute: typeof AuthRoute
   BibleRoute: typeof BibleRoute
@@ -418,137 +430,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/saved': {
-      id: '/saved'
-      path: '/saved'
-      fullPath: '/saved'
-      preLoaderRoute: typeof SavedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/resources': {
-      id: '/resources'
-      path: '/resources'
-      fullPath: '/resources'
-      preLoaderRoute: typeof ResourcesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reels': {
-      id: '/reels'
-      path: '/reels'
-      fullPath: '/reels'
-      preLoaderRoute: typeof ReelsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/quiz': {
-      id: '/quiz'
-      path: '/quiz'
-      fullPath: '/quiz'
-      preLoaderRoute: typeof QuizRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile': {
-      id: '/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/people': {
-      id: '/people'
-      path: '/people'
-      fullPath: '/people'
-      preLoaderRoute: typeof PeopleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/organizations': {
-      id: '/organizations'
-      path: '/organizations'
-      fullPath: '/organizations'
-      preLoaderRoute: typeof OrganizationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/official': {
-      id: '/official'
-      path: '/official'
-      fullPath: '/official'
-      preLoaderRoute: typeof OfficialRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notifications': {
-      id: '/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof NotificationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/messages': {
-      id: '/messages'
-      path: '/messages'
-      fullPath: '/messages'
-      preLoaderRoute: typeof MessagesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/live': {
-      id: '/live'
-      path: '/live'
-      fullPath: '/live'
-      preLoaderRoute: typeof LiveRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/groups': {
-      id: '/groups'
-      path: '/groups'
-      fullPath: '/groups'
-      preLoaderRoute: typeof GroupsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/events': {
-      id: '/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof EventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/departments': {
-      id: '/departments'
-      path: '/departments'
-      fullPath: '/departments'
-      preLoaderRoute: typeof DepartmentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/bible': {
-      id: '/bible'
-      path: '/bible'
-      fullPath: '/bible'
-      preLoaderRoute: typeof BibleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/appeal': {
-      id: '/appeal'
-      path: '/appeal'
-      fullPath: '/appeal'
-      preLoaderRoute: typeof AppealRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/advent-ai': {
-      id: '/advent-ai'
-      path: '/advent-ai'
-      fullPath: '/advent-ai'
-      preLoaderRoute: typeof AdventAiRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -558,46 +444,158 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/advent-ai': {
+      id: '/advent-ai'
+      path: '/advent-ai'
+      fullPath: '/advent-ai'
+      preLoaderRoute: typeof AdventAiRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/u/$username': {
-      id: '/u/$username'
-      path: '/u/$username'
-      fullPath: '/u/$username'
-      preLoaderRoute: typeof UUsernameRouteImport
+    '/appeal': {
+      id: '/appeal'
+      path: '/appeal'
+      fullPath: '/appeal'
+      preLoaderRoute: typeof AppealRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/org/$slug': {
-      id: '/org/$slug'
-      path: '/org/$slug'
-      fullPath: '/org/$slug'
-      preLoaderRoute: typeof OrgSlugRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/messages/$id': {
-      id: '/messages/$id'
+    '/bible': {
+      id: '/bible'
+      path: '/bible'
+      fullPath: '/bible'
+      preLoaderRoute: typeof BibleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/departments': {
+      id: '/departments'
+      path: '/departments'
+      fullPath: '/departments'
+      preLoaderRoute: typeof DepartmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups': {
+      id: '/groups'
+      path: '/groups'
+      fullPath: '/groups'
+      preLoaderRoute: typeof GroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live': {
+      id: '/live'
+      path: '/live'
+      fullPath: '/live'
+      preLoaderRoute: typeof LiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/official': {
+      id: '/official'
+      path: '/official'
+      fullPath: '/official'
+      preLoaderRoute: typeof OfficialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizations': {
+      id: '/organizations'
+      path: '/organizations'
+      fullPath: '/organizations'
+      preLoaderRoute: typeof OrganizationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/people': {
+      id: '/people'
+      path: '/people'
+      fullPath: '/people'
+      preLoaderRoute: typeof PeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reels': {
+      id: '/reels'
+      path: '/reels'
+      fullPath: '/reels'
+      preLoaderRoute: typeof ReelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/advent-ai/$id': {
+      id: '/advent-ai/$id'
       path: '/$id'
-      fullPath: '/messages/$id'
-      preLoaderRoute: typeof MessagesIdRouteImport
-      parentRoute: typeof MessagesRoute
+      fullPath: '/advent-ai/$id'
+      preLoaderRoute: typeof AdventAiIdRouteImport
+      parentRoute: typeof AdventAiRoute
     }
-    '/live/$id': {
-      id: '/live/$id'
-      path: '/$id'
-      fullPath: '/live/$id'
-      preLoaderRoute: typeof LiveIdRouteImport
-      parentRoute: typeof LiveRoute
+    '/call/$room': {
+      id: '/call/$room'
+      path: '/call/$room'
+      fullPath: '/call/$room'
+      preLoaderRoute: typeof CallRoomRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/g/$slug': {
-      id: '/g/$slug'
-      path: '/g/$slug'
-      fullPath: '/g/$slug'
-      preLoaderRoute: typeof GSlugRouteImport
+    '/d/$id': {
+      id: '/d/$id'
+      path: '/d/$id'
+      fullPath: '/d/$id'
+      preLoaderRoute: typeof DIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events/$id': {
@@ -607,18 +605,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsIdRouteImport
       parentRoute: typeof EventsRoute
     }
-    '/d/$id': {
-      id: '/d/$id'
-      path: '/d/$id'
-      fullPath: '/d/$id'
-      preLoaderRoute: typeof DIdRouteImport
+    '/g/$slug': {
+      id: '/g/$slug'
+      path: '/g/$slug'
+      fullPath: '/g/$slug'
+      preLoaderRoute: typeof GSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/call/$room': {
-      id: '/call/$room'
-      path: '/call/$room'
-      fullPath: '/call/$room'
-      preLoaderRoute: typeof CallRoomRouteImport
+    '/live/$id': {
+      id: '/live/$id'
+      path: '/$id'
+      fullPath: '/live/$id'
+      preLoaderRoute: typeof LiveIdRouteImport
+      parentRoute: typeof LiveRoute
+    }
+    '/messages/$id': {
+      id: '/messages/$id'
+      path: '/$id'
+      fullPath: '/messages/$id'
+      preLoaderRoute: typeof MessagesIdRouteImport
+      parentRoute: typeof MessagesRoute
+    }
+    '/org/$slug': {
+      id: '/org/$slug'
+      path: '/org/$slug'
+      fullPath: '/org/$slug'
+      preLoaderRoute: typeof OrgSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/u/$username': {
+      id: '/u/$username'
+      path: '/u/$username'
+      fullPath: '/u/$username'
+      preLoaderRoute: typeof UUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/org/$slug/dashboard': {
@@ -630,6 +649,18 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AdventAiRouteChildren {
+  AdventAiIdRoute: typeof AdventAiIdRoute
+}
+
+const AdventAiRouteChildren: AdventAiRouteChildren = {
+  AdventAiIdRoute: AdventAiIdRoute,
+}
+
+const AdventAiRouteWithChildren = AdventAiRoute._addFileChildren(
+  AdventAiRouteChildren,
+)
 
 interface EventsRouteChildren {
   EventsIdRoute: typeof EventsIdRoute
@@ -678,7 +709,7 @@ const OrgSlugRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
-  AdventAiRoute: AdventAiRoute,
+  AdventAiRoute: AdventAiRouteWithChildren,
   AppealRoute: AppealRoute,
   AuthRoute: AuthRoute,
   BibleRoute: BibleRoute,

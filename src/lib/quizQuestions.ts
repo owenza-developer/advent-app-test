@@ -51,8 +51,36 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   { q: "What does 'Immanuel' mean?", options: ["God saves", "God with us", "Prince of peace", "Mighty God"], answer: 1, reference: "Matthew 1:23", difficulty: "hard" },
 ];
 
+function shuffle<T>(arr: T[]) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const SEEN_KEY = "adventnet-quiz-seen";
+
+/**
+ * Picks a fresh set for this player: questions they saw recently go to the back
+ * of the queue, order is random and answer options are reshuffled each game.
+ */
 export function pickQuestions(difficulty: "easy" | "medium" | "hard", count = 10) {
+  let seen: string[] = [];
+  if (typeof window !== "undefined") {
+    try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); } catch { seen = []; }
+  }
   const pool = QUIZ_QUESTIONS.filter((q) => q.difficulty === difficulty);
-  const shuffled = [...pool].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, Math.min(count, shuffled.length));
+  const fresh = shuffle(pool.filter((q) => !seen.includes(q.q)));
+  const old = shuffle(pool.filter((q) => seen.includes(q.q)));
+  const chosen = [...fresh, ...old].slice(0, Math.min(count, pool.length));
+  if (typeof window !== "undefined") {
+    const next = [...chosen.map((q) => q.q), ...seen].slice(0, 60);
+    localStorage.setItem(SEEN_KEY, JSON.stringify(next));
+  }
+  return chosen.map((q) => {
+    const order = shuffle(q.options.map((_, i) => i));
+    return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
+  });
 }
