@@ -1,147 +1,98 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { Send, Sparkles } from "lucide-react";
+import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { MessageSquarePlus, Pencil, Trash2, BookOpen } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { chatWithAdventAI } from "@/lib/ai.functions";
-import { useGeolocation } from "@/lib/useGeolocation";
 import { toast } from "sonner";
-import { MapPin } from "lucide-react";
 
 export const Route = createFileRoute("/advent-ai")({
   head: () => ({
     meta: [
       { title: "Advent AI — Your SDA Study Companion" },
       { name: "description", content: "Ask Advent AI about the Bible, the 28 Fundamental Beliefs, EGW writings, and Adventist life." },
+      { property: "og:title", content: "Advent AI — AdventNet" },
+      { property: "og:description", content: "Saved conversations with your Adventist study companion." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: AdventAIPage,
+  component: AdventAIHome,
 });
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Conv = { id: string; title: string; updated_at: string };
 
-function AdventAIPage() {
+export async function createConversation() {
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) return null;
+  const { data, error } = await supabase.from("ai_conversations").insert({ user_id: u.user.id }).select("id").single();
+  if (error) { toast.error(error.message); return null; }
+  return data.id as string;
+}
+
+function AdventAIHome() {
   const navigate = useNavigate();
-  const chat = useServerFn(chatWithAdventAI);
-  const { coords, status: geoStatus } = useGeolocation();
-  const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", content: "Hey! 👋 What's on your mind today?" },
-  ]);
-  const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [convs, setConvs] = useState<Conv[] | null>(null);
 
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (!data.user) navigate({ to: "/auth" });
-    });
-  }, [navigate]);
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, busy]);
-
-  async function send() {
-    const text = input.trim();
-    if (!text || busy) return;
-    const next: Msg[] = [...messages, { role: "user", content: text }];
-    setMessages(next);
-    setInput("");
-    setBusy(true);
-    try {
-      const { reply } = await chat({ data: { messages: next, location: coords ?? undefined } });
-      setMessages([...next, { role: "assistant", content: reply || "(no response)" }]);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to reach Advent AI");
-      setMessages(next);
-    } finally {
-      setBusy(false);
-    }
+  async function load() {
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) { navigate({ to: "/auth" }); return; }
+    const { data } = await supabase.from("ai_conversations").select("id, title, updated_at").order("updated_at", { ascending: false });
+    setConvs((data ?? []) as Conv[]);
   }
 
-  const suggestions = [
-    "What are the 28 Fundamental Beliefs?",
-    "Explain the Sabbath from Genesis to Revelation",
-    "Give me a devotional thought for today",
-    "What does EGW say about prayer?",
-  ];
+  useEffect(() => { if (pathname === "/advent-ai") load(); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (pathname !== "/advent-ai") return <Outlet />;
+
+  async function startNew() {
+    const id = await createConversation();
+    if (id) navigate({ to: "/advent-ai/$id", params: { id } });
+  }
+  async function rename(c: Conv) {
+    const title = window.prompt("Rename conversation", c.title)?.trim();
+    if (!title) return;
+    const { error } = await supabase.from("ai_conversations").update({ title }).eq("id", c.id);
+    if (error) return toast.error(error.message);
+    load();
+  }
+  async function remove(c: Conv) {
+    if (!window.confirm(`Delete "${c.title}"?`)) return;
+    const { error } = await supabase.from("ai_conversations").delete().eq("id", c.id);
+    if (error) return toast.error(error.message);
+    load();
+  }
 
   return (
     <AppLayout>
-      <div className="flex h-[calc(100vh-8rem)] flex-col">
-        <div className="mb-3 flex items-center gap-2 rounded-lg border bg-card p-3">
-          <div className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary">
-            <Sparkles className="h-5 w-5" />
-          </div>
+      <div className="space-y-3 px-4 pb-8 sm:px-0">
+        <div className="flex items-center gap-3 rounded-2xl bg-card p-4 soft-shadow">
+          <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary"><BookOpen className="h-5 w-5" /></div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-sm font-semibold">Advent AI</h1>
-            <p className="truncate text-xs text-muted-foreground">Your SDA study companion</p>
+            <h1 className="font-semibold">Advent AI</h1>
+            <p className="text-xs text-muted-foreground">Your conversations are saved to your account</p>
           </div>
-          <div
-            className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium ${
-              geoStatus === "granted" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-            }`}
-            title={geoStatus === "granted" ? "Location shared with AI" : geoStatus === "denied" ? "Location blocked" : "Location off"}
-          >
-            <MapPin className="h-3 w-3" />
-            {geoStatus === "granted" ? "Live" : geoStatus === "loading" ? "…" : "Off"}
-          </div>
+          <Button onClick={startNew} className="rounded-xl"><MessageSquarePlus className="mr-1 h-4 w-4" /> New</Button>
         </div>
-
-        <div className="flex-1 space-y-3 overflow-y-auto pb-3">
-          {messages.map((m, i) => (
-            <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
-              <div className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2 text-sm ${
-                m.role === "user"
-                  ? "rounded-br-sm bg-primary text-primary-foreground"
-                  : "rounded-bl-sm bg-muted text-foreground"
-              }`}>
-                {m.content}
-              </div>
-            </div>
-          ))}
-          {busy && (
-            <div className="flex justify-start">
-              <div className="rounded-2xl rounded-bl-sm bg-muted px-4 py-2 text-sm text-muted-foreground">
-                Thinking…
-              </div>
-            </div>
-          )}
-          <div ref={endRef} />
-        </div>
-
-        {messages.length <= 1 && (
-          <div className="mb-2 flex flex-wrap gap-2">
-            {suggestions.map((s) => (
-              <button
-                key={s}
-                onClick={() => setInput(s)}
-                className="rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground hover:bg-accent"
-              >
-                {s}
-              </button>
-            ))}
+        {convs === null && <p className="p-4 text-sm text-muted-foreground">Loading…</p>}
+        {convs?.length === 0 && (
+          <div className="rounded-2xl bg-muted/50 p-8 text-center text-sm text-muted-foreground">
+            No conversations yet. Tap <span className="font-medium">New</span> to start one.
           </div>
         )}
-
-        <div className="flex items-end gap-2 border-t bg-background pt-3">
-          <Textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
-            }}
-            placeholder="Ask Advent AI…"
-            rows={1}
-            className="max-h-32 min-h-[2.5rem] resize-none"
-          />
-          <Button onClick={send} disabled={busy || !input.trim()} size="icon">
-            <Send className="h-4 w-4" />
-          </Button>
-        </div>
+        <ul className="space-y-1">
+          {convs?.map((c) => (
+            <li key={c.id} className="flex items-center gap-2 rounded-xl bg-card px-3 py-2 soft-shadow">
+              <Link to="/advent-ai/$id" params={{ id: c.id }} className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{c.title}</p>
+                <p className="text-xs text-muted-foreground">{new Date(c.updated_at).toLocaleString()}</p>
+              </Link>
+              <button aria-label="Rename" onClick={() => rename(c)} className="p-2 text-muted-foreground"><Pencil className="h-4 w-4" /></button>
+              <button aria-label="Delete" onClick={() => remove(c)} className="p-2 text-muted-foreground"><Trash2 className="h-4 w-4" /></button>
+            </li>
+          ))}
+        </ul>
       </div>
     </AppLayout>
   );
