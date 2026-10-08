@@ -30,6 +30,7 @@ import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as AdventAiIdRouteImport } from './routes/advent-ai.$id'
 import { Route as CallRoomRouteImport } from './routes/call.$room'
 import { Route as DIdRouteImport } from './routes/d.$id'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
@@ -145,6 +146,11 @@ const SavedRoute = SavedRouteImport.update({
   path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdventAiIdRoute = AdventAiIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdventAiRoute,
+} as any)
 const CallRoomRoute = CallRoomRouteImport.update({
   id: '/call/$room',
   path: '/call/$room',
@@ -194,7 +200,7 @@ const OrgSlugDashboardRoute = OrgSlugDashboardRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/advent-ai': typeof AdventAiRoute
+  '/advent-ai': typeof AdventAiRouteWithChildren
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
@@ -213,6 +219,7 @@ export interface FileRoutesByFullPath {
   '/reels': typeof ReelsRoute
   '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
+  '/advent-ai/$id': typeof AdventAiIdRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
@@ -226,7 +233,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/advent-ai': typeof AdventAiRoute
+  '/advent-ai': typeof AdventAiRouteWithChildren
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
@@ -245,6 +252,7 @@ export interface FileRoutesByTo {
   '/reels': typeof ReelsRoute
   '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
+  '/advent-ai/$id': typeof AdventAiIdRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
@@ -259,7 +267,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/advent-ai': typeof AdventAiRoute
+  '/advent-ai': typeof AdventAiRouteWithChildren
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   '/reels': typeof ReelsRoute
   '/resources': typeof ResourcesRoute
   '/saved': typeof SavedRoute
+  '/advent-ai/$id': typeof AdventAiIdRoute
   '/call/$room': typeof CallRoomRoute
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
@@ -312,6 +321,7 @@ export interface FileRouteTypes {
     | '/reels'
     | '/resources'
     | '/saved'
+    | '/advent-ai/$id'
     | '/call/$room'
     | '/d/$id'
     | '/events/$id'
@@ -344,6 +354,7 @@ export interface FileRouteTypes {
     | '/reels'
     | '/resources'
     | '/saved'
+    | '/advent-ai/$id'
     | '/call/$room'
     | '/d/$id'
     | '/events/$id'
@@ -376,6 +387,7 @@ export interface FileRouteTypes {
     | '/reels'
     | '/resources'
     | '/saved'
+    | '/advent-ai/$id'
     | '/call/$room'
     | '/d/$id'
     | '/events/$id'
@@ -390,7 +402,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
-  AdventAiRoute: typeof AdventAiRoute
+  AdventAiRoute: typeof AdventAiRouteWithChildren
   AppealRoute: typeof AppealRoute
   AuthRoute: typeof AuthRoute
   BibleRoute: typeof BibleRoute
@@ -565,6 +577,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/advent-ai/$id': {
+      id: '/advent-ai/$id'
+      path: '/$id'
+      fullPath: '/advent-ai/$id'
+      preLoaderRoute: typeof AdventAiIdRouteImport
+      parentRoute: typeof AdventAiRoute
+    }
     '/call/$room': {
       id: '/call/$room'
       path: '/call/$room'
@@ -631,6 +650,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdventAiRouteChildren {
+  AdventAiIdRoute: typeof AdventAiIdRoute
+}
+
+const AdventAiRouteChildren: AdventAiRouteChildren = {
+  AdventAiIdRoute: AdventAiIdRoute,
+}
+
+const AdventAiRouteWithChildren = AdventAiRoute._addFileChildren(
+  AdventAiRouteChildren,
+)
+
 interface EventsRouteChildren {
   EventsIdRoute: typeof EventsIdRoute
 }
@@ -678,7 +709,7 @@ const OrgSlugRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
-  AdventAiRoute: AdventAiRoute,
+  AdventAiRoute: AdventAiRouteWithChildren,
   AppealRoute: AppealRoute,
   AuthRoute: AuthRoute,
   BibleRoute: BibleRoute,
