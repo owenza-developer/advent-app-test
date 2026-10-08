@@ -53,6 +53,33 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          messages: Json
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          messages?: Json
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          messages?: Json
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       call_sessions: {
         Row: {
           caller_id: string
@@ -1653,6 +1680,7 @@ export type Database = {
           difficulty: string
           duration_seconds: number
           id: string
+          mode: string
           score: number
           total: number
           user_id: string
@@ -1663,6 +1691,7 @@ export type Database = {
           difficulty?: string
           duration_seconds?: number
           id?: string
+          mode?: string
           score?: number
           total?: number
           user_id: string
@@ -1673,6 +1702,7 @@ export type Database = {
           difficulty?: string
           duration_seconds?: number
           id?: string
+          mode?: string
           score?: number
           total?: number
           user_id?: string
@@ -1889,6 +1919,32 @@ export type Database = {
             columns: ["source_post_id"]
             isOneToOne: false
             referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      story_views: {
+        Row: {
+          story_id: string
+          viewed_at: string
+          viewer_id: string
+        }
+        Insert: {
+          story_id: string
+          viewed_at?: string
+          viewer_id: string
+        }
+        Update: {
+          story_id?: string
+          viewed_at?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_views_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "stories"
             referencedColumns: ["id"]
           },
         ]
@@ -2191,8 +2247,19 @@ export type Database = {
         Returns: undefined
       }
       start_dm: { Args: { _other: string }; Returns: string }
+      submit_ranked_quiz: {
+        Args: {
+          _category: string
+          _difficulty: string
+          _duration: number
+          _score: number
+          _total: number
+        }
+        Returns: string
+      }
       user_can: { Args: { _feature: string; _user: string }; Returns: boolean }
       username_available: { Args: { _username: string }; Returns: boolean }
+      users_with_active_story: { Args: { _ids: string[] }; Returns: string[] }
     }
     Enums: {
       group_privacy: "public" | "private"
