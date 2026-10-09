@@ -1,3 +1,5 @@
+import { EXTRA_QUESTIONS } from "./quizQuestionsExtra";
+
 export type QuizQuestion = {
   q: string;
   options: string[];
@@ -71,7 +73,7 @@ export function pickQuestions(difficulty: "easy" | "medium" | "hard", count = 10
   if (typeof window !== "undefined") {
     try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); } catch { seen = []; }
   }
-  const pool = QUIZ_QUESTIONS.filter((q) => q.difficulty === difficulty);
+  const pool = [...QUIZ_QUESTIONS, ...EXTRA_QUESTIONS].filter((q) => q.difficulty === difficulty);
   const fresh = shuffle(pool.filter((q) => !seen.includes(q.q)));
   const old = shuffle(pool.filter((q) => seen.includes(q.q)));
   const chosen = [...fresh, ...old].slice(0, Math.min(count, pool.length));
