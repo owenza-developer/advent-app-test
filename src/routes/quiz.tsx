@@ -119,7 +119,7 @@ function QuizPage() {
         history: rows.slice(0, 8),
       });
     }
-  }, [period]);
+  }, [period, scope]);
 
   useEffect(() => { loadBoard(); }, [loadBoard]);
 
