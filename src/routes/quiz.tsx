@@ -57,6 +57,8 @@ function QuizPage() {
   const [mode, setMode] = useState<Mode>("ranked");
   const [period, setPeriod] = useState<Period>("week");
   const [stats, setStats] = useState<Stats | null>(null);
+  const [scope, setScope] = useState<"all" | "church" | "district" | "conference">("all");
+  const [scopeNote, setScopeNote] = useState<string | null>(null);
 
   const current = questions?.[index] ?? null;
 
@@ -70,6 +72,16 @@ function QuizPage() {
       const { data: f } = await supabase.from("follows").select("target_id").eq("follower_id", me).eq("target_type", "user");
       q = q.in("user_id", [me, ...(f ?? []).map((r) => r.target_id)]);
     }
+    if (scope !== "all") {
+      if (!me) { setBoard([]); setScopeNote("Sign in to see local rankings."); return; }
+      const col = `${scope}_id` as "church_id" | "district_id" | "conference_id";
+      const { data: mem } = await supabase.from("user_memberships").select(col).eq("user_id", me).maybeSingle();
+      const val = (mem as Record<string, string | null> | null)?.[col];
+      if (!val) { setBoard([]); setScopeNote(`Join a ${scope} in your profile to see its ranking.`); return; }
+      const { data: peers } = await supabase.from("user_memberships").select("user_id").eq(col, val);
+      q = q.in("user_id", (peers ?? []).map((p) => p.user_id));
+    }
+    setScopeNote(null);
     const { data } = await q;
     // Ranking: total points = correct answers x level weight, ties broken by speed.
     const agg = new Map<string, { points: number; secs: number; score: number; total: number }>();
@@ -267,7 +279,13 @@ function QuizPage() {
                   <button key={p.id} onClick={() => setPeriod(p.id)} className={`shrink-0 rounded-full px-3 py-1 text-xs ${period === p.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{p.label}</button>
                 ))}
               </div>
-              {board.length === 0 && <p className="text-sm text-muted-foreground">No scores yet — be the first!</p>}
+              <div className="mb-3 flex gap-1 overflow-x-auto">
+                {(["all", "church", "district", "conference"] as const).map((s) => (
+                  <button key={s} onClick={() => setScope(s)} className={`shrink-0 rounded-full px-3 py-1 text-xs capitalize ${scope === s ? "grad-brand text-white" : "bg-muted text-muted-foreground"}`}>{s === "all" ? "Everyone" : `My ${s}`}</button>
+                ))}
+              </div>
+              {scopeNote && <p className="text-sm text-muted-foreground">{scopeNote}</p>}
+              {!scopeNote && board.length === 0 && <p className="text-sm text-muted-foreground">No scores yet — be the first!</p>}
               <ol className="space-y-2">
                 {board.map((r, i) => (
                   <li key={`${r.user_id}-${i}`} className="flex items-center justify-between text-sm">
