@@ -98,7 +98,7 @@ const HARD: Row[] = [
   ["Which king said to Paul 'Almost thou persuadest me to be a Christian'?", ["Felix", "Festus", "Agrippa", "Herod Antipas"], 2, "Acts 26:28"],
   ["Which book does not mention the name of God directly?", ["Ruth", "Esther", "Jonah", "Obadiah"], 1, "Esther"],
   ["What is the shortest book of the Old Testament?", ["Obadiah", "Haggai", "Jonah", "Nahum"], 0, "Obadiah (21 verses)"],
-  ["Who was Moses' father-in-law?", ["Jethro", "Laban", "Hobab", "Reuel's son"], 0, "Exodus 3:1"],
+  ["Who was Moses' father-in-law?", ["Jethro", "Laban", "Hobab", "Hobab's father"], 0, "Exodus 3:1"],
   ["Who held up Moses' hands during the battle with Amalek?", ["Joshua and Caleb", "Aaron and Hur", "Eleazar and Phinehas", "Nadab and Abihu"], 1, "Exodus 17:12"],
   ["Which sons of Aaron offered strange fire?", ["Eleazar and Ithamar", "Nadab and Abihu", "Hophni and Phinehas", "Korah and Dathan"], 1, "Leviticus 10:1-2"],
   ["What was hidden in Achan's tent?", ["Idols", "A garment, silver and gold", "Weapons", "Bread"], 1, "Joshua 7:21"],
@@ -119,7 +119,7 @@ const HARD: Row[] = [
   ["Which son of Saul was lame in both feet?", ["Jonathan", "Mephibosheth", "Abner", "Ish-bosheth"], 1, "2 Samuel 4:4"],
   ["Which king had a dream of a great tree cut down?", ["Belshazzar", "Nebuchadnezzar", "Darius", "Cyrus"], 1, "Daniel 4:10-14"],
   ["How old was Jesus when He was found in the temple?", ["Ten", "Twelve", "Thirteen", "Thirty"], 1, "Luke 2:42"],
-  ["Who was the tax-free 'son of consolation'?", ["Barnabas", "Silas", "Apollos", "Titus"], 0, "Acts 4:36"],
+  ["Who was called the 'son of consolation'?", ["Barnabas", "Silas", "Apollos", "Titus"], 0, "Acts 4:36"],
   ["Which woman sold purple cloth and believed in Philippi?", ["Priscilla", "Lydia", "Phoebe", "Damaris"], 1, "Acts 16:14"],
 ];
 
