@@ -11,6 +11,10 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "AdventNet — Adventist Social Network" },
       { name: "description", content: "Connect with the worldwide Adventist family — share, encourage, and grow together." },
+      { property: "og:title", content: "AdventNet — Adventist Social Network" },
+      { property: "og:description", content: "Connect with the worldwide Adventist family — share, encourage, and grow together." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Index,
