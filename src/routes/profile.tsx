@@ -15,6 +15,10 @@ export const Route = createFileRoute("/profile")({
     meta: [
       { title: "Your profile — AdventNet" },
       { name: "description", content: "Your AdventNet profile: photo, bio, church family and departments." },
+      { property: "og:title", content: "Your profile — AdventNet" },
+      { property: "og:description", content: "Your AdventNet profile, church family and departments." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ProfilePage,
@@ -154,6 +158,9 @@ function ProfilePage() {
             onClick={() => setEditing((v) => !v)}
           >
             {editing ? "Close" : "Edit profile"}
+          </Button>
+          <Button asChild variant="ghost" className="mt-2 w-full text-primary">
+            <Link to="/plus">Explore AdventNet Plus</Link>
           </Button>
         </div>
 

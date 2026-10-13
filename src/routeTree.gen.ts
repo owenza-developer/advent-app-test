@@ -25,6 +25,7 @@ import { Route as OfficialRouteImport } from './routes/official'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as OrganizationsRouteImport } from './routes/organizations'
 import { Route as PeopleRouteImport } from './routes/people'
+import { Route as PlusRouteImport } from './routes/plus'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as ReelsRouteImport } from './routes/reels'
@@ -121,6 +122,11 @@ const PeopleRoute = PeopleRouteImport.update({
   path: '/people',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlusRoute = PlusRouteImport.update({
+  id: '/plus',
+  path: '/plus',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -214,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/organizations': typeof OrganizationsRoute
   '/people': typeof PeopleRoute
+  '/plus': typeof PlusRoute
   '/profile': typeof ProfileRoute
   '/quiz': typeof QuizRoute
   '/reels': typeof ReelsRoute
@@ -247,6 +254,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/organizations': typeof OrganizationsRoute
   '/people': typeof PeopleRoute
+  '/plus': typeof PlusRoute
   '/profile': typeof ProfileRoute
   '/quiz': typeof QuizRoute
   '/reels': typeof ReelsRoute
@@ -281,6 +289,7 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/organizations': typeof OrganizationsRoute
   '/people': typeof PeopleRoute
+  '/plus': typeof PlusRoute
   '/profile': typeof ProfileRoute
   '/quiz': typeof QuizRoute
   '/reels': typeof ReelsRoute
@@ -316,6 +325,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/organizations'
     | '/people'
+    | '/plus'
     | '/profile'
     | '/quiz'
     | '/reels'
@@ -349,6 +359,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/organizations'
     | '/people'
+    | '/plus'
     | '/profile'
     | '/quiz'
     | '/reels'
@@ -382,6 +393,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/organizations'
     | '/people'
+    | '/plus'
     | '/profile'
     | '/quiz'
     | '/reels'
@@ -416,6 +428,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   OrganizationsRoute: typeof OrganizationsRoute
   PeopleRoute: typeof PeopleRoute
+  PlusRoute: typeof PlusRoute
   ProfileRoute: typeof ProfileRoute
   QuizRoute: typeof QuizRoute
   ReelsRoute: typeof ReelsRoute
@@ -540,6 +553,13 @@ declare module '@tanstack/react-router' {
       path: '/people'
       fullPath: '/people'
       preLoaderRoute: typeof PeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plus': {
+      id: '/plus'
+      path: '/plus'
+      fullPath: '/plus'
+      preLoaderRoute: typeof PlusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -723,6 +743,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   OrganizationsRoute: OrganizationsRoute,
   PeopleRoute: PeopleRoute,
+  PlusRoute: PlusRoute,
   ProfileRoute: ProfileRoute,
   QuizRoute: QuizRoute,
   ReelsRoute: ReelsRoute,

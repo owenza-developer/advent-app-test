@@ -97,6 +97,9 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl border-border/40 soft-shadow">
                 <DropdownMenuLabel>Explore</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => navigate({ to: "/plus" })}>
+                  <Sparkles className="mr-2 h-4 w-4" /> AdventNet Plus
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate({ to: "/live" })}>
                   <Radio className="mr-2 h-4 w-4 text-rose-500" /> Live
                 </DropdownMenuItem>
