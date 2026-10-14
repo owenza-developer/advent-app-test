@@ -40,6 +40,12 @@ function since(p: Period) {
   return d.toISOString();
 }
 const LEVEL_POINTS = { easy: 1, medium: 2, hard: 3 } as const;
+type Usage = { plus: boolean; limit: number; used: number; remaining: number; resets_at: string };
+function limitMessage(u: Usage) {
+  if (!u.plus) return `You've used your ${u.limit} free Bible game questions for today. AdventNet Plus gives up to 50 questions per day.`;
+  const t = new Date(u.resets_at).toLocaleString("en-GB", { timeZone: "Africa/Nairobi", hour: "2-digit", minute: "2-digit", weekday: "short" });
+  return `You've used today's ${u.limit} questions. Your allowance resets ${t} (Nairobi time).`;
+}
 
 const PER_QUESTION_SECONDS = 20;
 
@@ -57,8 +63,10 @@ function QuizPage() {
   const [mode, setMode] = useState<Mode>("ranked");
   const [period, setPeriod] = useState<Period>("week");
   const [stats, setStats] = useState<Stats | null>(null);
-  const [scope, setScope] = useState<"all" | "church" | "district" | "conference">("all");
+  const [scope, setScope] = useState<"all" | "church" | "conference">("all");
   const [scopeNote, setScopeNote] = useState<string | null>(null);
+  const [usage, setUsage] = useState<Usage | null>(null);
+  const sessionRef = useRef("");
 
   const current = questions?.[index] ?? null;
 
@@ -168,18 +176,44 @@ function QuizPage() {
     return () => clearInterval(t);
   }, [questions, done, picked]);
 
+  // Count each answered question against the server-side daily allowance (once per question).
+  useEffect(() => {
+    if (picked === null || !current) return;
+    supabase.rpc("consume_usage", { _kind: "quiz", _item_key: `${sessionRef.current}:${index}` })
+      .then(({ data }) => { if (data) setUsage(data as unknown as Usage); });
+  }, [picked, current, index]);
+
   // auto-advance after an answer is locked in
   useEffect(() => {
     if (picked === null || done || !current) return;
     const gained = picked === current.answer ? 1 : 0;
-    const t = setTimeout(() => next(gained), 1200);
+    const t = setTimeout(() => {
+      if (usage && usage.remaining <= 0 && questions && index + 1 < questions.length) {
+        const newScore = score + gained;
+        setScore(newScore);
+        finish(newScore, index + 1, elapsed);
+        return;
+      }
+      next(gained);
+    }, 1200);
     return () => clearTimeout(t);
-  }, [picked, done, current, next]);
+  }, [picked, done, current, next, usage, questions, index, score, finish, elapsed]);
 
-  function start(d: Difficulty) {
+  const loadUsage = useCallback(async () => {
+    const { data } = await supabase.rpc("usage_status", { _kind: "quiz" });
+    if (data) setUsage(data as unknown as Usage);
+    return data as unknown as Usage | null;
+  }, []);
+  useEffect(() => { loadUsage(); }, [loadUsage]);
+
+  async function start(d: Difficulty) {
+    const u = await loadUsage();
+    if (!u) { toast.error("Sign in to play the Bible game."); return; }
+    if (u.remaining <= 0) { toast.error(limitMessage(u)); return; }
     savedRef.current = false;
+    sessionRef.current = crypto.randomUUID();
     setDifficulty(d);
-    setQuestions(pickQuestions(d, 10));
+    setQuestions(pickQuestions(d, Math.min(10, u.remaining)));
     setIndex(0);
     setPicked(null);
     setScore(0);

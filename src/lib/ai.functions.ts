@@ -21,6 +21,7 @@ const InputSchema = z.object({
   messages: z.array(MessageSchema).min(1).max(50),
   location: LocationSchema,
   timeZone: z.string().max(64).optional(),
+  requestId: z.string().max(100).optional(),
 });
 
 const SYSTEM_PROMPT = `You are Advent AI — a warm, friendly, highly interactive Adventist knowledge assistant living inside the AdventNet app.
@@ -98,6 +99,19 @@ export const chatWithAdventAI = createServerFn({ method: "POST" })
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
     if (rateLimited(context.userId)) throw new Error("You're asking very fast — give it a few seconds and try again.");
+
+    // Daily allowance (free vs Plus) enforced in the database; retries with the same requestId count once.
+    const { data: usage, error: usageErr } = await context.supabase.rpc("consume_usage", {
+      _kind: "ai", _item_key: data.requestId ?? crypto.randomUUID(),
+    });
+    if (usageErr) throw new Error("Could not check your daily Advent AI allowance. Please try again.");
+    const u = usage as { allowed: boolean; plus: boolean; limit: number; resets_at: string };
+    if (!u.allowed) {
+      const reset = new Date(u.resets_at).toLocaleString("en-GB", { timeZone: "Africa/Nairobi", hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
+      throw new Error(u.plus
+        ? `LIMIT: You've used today's ${u.limit} Advent AI messages. Your allowance resets ${reset} (Nairobi time).`
+        : `LIMIT: You've used your ${u.limit} free Advent AI messages for today. AdventNet Plus gives a much higher daily allowance.`);
+    }
 
     const now = new Date();
     const tz = data.timeZone || "UTC";

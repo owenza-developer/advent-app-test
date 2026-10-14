@@ -80,6 +80,24 @@ export type Database = {
         }
         Relationships: []
       }
+      app_limits: {
+        Row: {
+          key: string
+          updated_at: string
+          value: number
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: number
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: []
+      }
       call_sessions: {
         Row: {
           caller_id: string
@@ -123,27 +141,49 @@ export type Database = {
       }
       churches: {
         Row: {
+          avatar_url: string | null
+          conference_id: string | null
+          cover_url: string | null
           created_at: string
           created_by: string | null
-          district_id: string
+          description: string | null
+          district_id: string | null
           id: string
+          location: string | null
           name: string
         }
         Insert: {
+          avatar_url?: string | null
+          conference_id?: string | null
+          cover_url?: string | null
           created_at?: string
           created_by?: string | null
-          district_id: string
+          description?: string | null
+          district_id?: string | null
           id?: string
+          location?: string | null
           name: string
         }
         Update: {
+          avatar_url?: string | null
+          conference_id?: string | null
+          cover_url?: string | null
           created_at?: string
           created_by?: string | null
-          district_id?: string
+          description?: string | null
+          district_id?: string | null
           id?: string
+          location?: string | null
           name?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "churches_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "churches_district_id_fkey"
             columns: ["district_id"]
@@ -155,20 +195,29 @@ export type Database = {
       }
       conferences: {
         Row: {
+          avatar_url: string | null
+          cover_url: string | null
           created_at: string
           created_by: string | null
+          description: string | null
           id: string
           name: string
         }
         Insert: {
+          avatar_url?: string | null
+          cover_url?: string | null
           created_at?: string
           created_by?: string | null
+          description?: string | null
           id?: string
           name: string
         }
         Update: {
+          avatar_url?: string | null
+          cover_url?: string | null
           created_at?: string
           created_by?: string | null
+          description?: string | null
           id?: string
           name?: string
         }
@@ -288,6 +337,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      daily_usage: {
+        Row: {
+          created_at: string
+          day: string
+          item_key: string
+          kind: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          day: string
+          item_key: string
+          kind: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          item_key?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       departments: {
         Row: {
@@ -1002,6 +1075,32 @@ export type Database = {
           },
         ]
       }
+      not_interested: {
+        Row: {
+          created_at: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "not_interested_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           actor_id: string | null
@@ -1207,6 +1306,53 @@ export type Database = {
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      org_requests: {
+        Row: {
+          conference_id: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          kind: string
+          location: string | null
+          name: string
+          requester_id: string
+          status: string
+        }
+        Insert: {
+          conference_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          kind: string
+          location?: string | null
+          name: string
+          requester_id?: string
+          status?: string
+        }
+        Update: {
+          conference_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          kind?: string
+          location?: string | null
+          name?: string
+          requester_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_requests_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
             referencedColumns: ["id"]
           },
         ]
@@ -1448,6 +1594,7 @@ export type Database = {
           content: string
           created_at: string
           id: string
+          parent_id: string | null
           post_id: string
           removed_at: string | null
         }
@@ -1456,6 +1603,7 @@ export type Database = {
           content: string
           created_at?: string
           id?: string
+          parent_id?: string | null
           post_id: string
           removed_at?: string | null
         }
@@ -1464,10 +1612,18 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          parent_id?: string | null
           post_id?: string
           removed_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "post_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "post_comments"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "post_comments_post_id_fkey"
             columns: ["post_id"]
@@ -1545,6 +1701,7 @@ export type Database = {
           church_id: string | null
           comments_enabled: boolean
           content: string | null
+          cover_url: string | null
           created_at: string
           department_id: string | null
           edited_at: string | null
@@ -1552,20 +1709,24 @@ export type Database = {
           id: string
           image_url: string | null
           is_announcement: boolean
+          is_draft: boolean
           is_reel: boolean
           media: Json
           org_id: string | null
           posted_as_org: boolean
+          reel_meta: Json
           removed_at: string | null
           scope: Database["public"]["Enums"]["post_scope"]
           updated_at: string
           video_url: string | null
+          view_count: number
         }
         Insert: {
           author_id: string
           church_id?: string | null
           comments_enabled?: boolean
           content?: string | null
+          cover_url?: string | null
           created_at?: string
           department_id?: string | null
           edited_at?: string | null
@@ -1573,20 +1734,24 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_announcement?: boolean
+          is_draft?: boolean
           is_reel?: boolean
           media?: Json
           org_id?: string | null
           posted_as_org?: boolean
+          reel_meta?: Json
           removed_at?: string | null
           scope?: Database["public"]["Enums"]["post_scope"]
           updated_at?: string
           video_url?: string | null
+          view_count?: number
         }
         Update: {
           author_id?: string
           church_id?: string | null
           comments_enabled?: boolean
           content?: string | null
+          cover_url?: string | null
           created_at?: string
           department_id?: string | null
           edited_at?: string | null
@@ -1594,14 +1759,17 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_announcement?: boolean
+          is_draft?: boolean
           is_reel?: boolean
           media?: Json
           org_id?: string | null
           posted_as_org?: boolean
+          reel_meta?: Json
           removed_at?: string | null
           scope?: Database["public"]["Enums"]["post_scope"]
           updated_at?: string
           video_url?: string | null
+          view_count?: number
         }
         Relationships: [
           {
@@ -1753,6 +1921,32 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      reel_views: {
+        Row: {
+          post_id: string
+          user_id: string
+          viewed_at: string
+        }
+        Insert: {
+          post_id: string
+          user_id: string
+          viewed_at?: string
+        }
+        Update: {
+          post_id?: string
+          user_id?: string
+          viewed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reel_views_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       saved_posts: {
         Row: {
@@ -2112,6 +2306,24 @@ export type Database = {
         }
         Relationships: []
       }
+      user_mutes: {
+        Row: {
+          created_at: string
+          muted_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          muted_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          muted_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_phones: {
         Row: {
           created_at: string
@@ -2130,6 +2342,33 @@ export type Database = {
           phone_e164?: string
           user_id?: string
           verified_at?: string | null
+        }
+        Relationships: []
+      }
+      user_plus: {
+        Row: {
+          active_until: string | null
+          created_at: string
+          granted_by: string | null
+          note: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active_until?: string | null
+          created_at?: string
+          granted_by?: string | null
+          note?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active_until?: string | null
+          created_at?: string
+          granted_by?: string | null
+          note?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -2165,6 +2404,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_set_limit: {
+        Args: { _key: string; _value: number }
+        Returns: undefined
+      }
+      admin_set_plus: {
+        Args: { _active: boolean; _until: string; _user: string }
+        Returns: undefined
+      }
       admin_stats: { Args: { _from: string; _to: string }; Returns: Json }
       admin_update_report: {
         Args: { _note?: string; _report: string; _status: string }
@@ -2178,6 +2425,10 @@ export type Database = {
       can_view_stream: {
         Args: { _stream: string; _user: string }
         Returns: boolean
+      }
+      consume_usage: {
+        Args: { _item_key: string; _kind: string }
+        Returns: Json
       }
       create_group: {
         Args: {
@@ -2202,6 +2453,10 @@ export type Database = {
         Args: { _decision: string; _note?: string; _req: string }
         Returns: string
       }
+      decide_org_request: {
+        Args: { _approve: boolean; _req: string }
+        Returns: string
+      }
       decline_group_invite: { Args: { _invite: string }; Returns: undefined }
       email_for_identifier: { Args: { _identifier: string }; Returns: string }
       email_for_username: { Args: { _username: string }; Returns: string }
@@ -2223,6 +2478,7 @@ export type Database = {
         Returns: boolean
       }
       is_platform_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_plus: { Args: { _user: string }; Returns: boolean }
       join_group: { Args: { _group: string }; Returns: undefined }
       log_admin_action: {
         Args: {
@@ -2238,6 +2494,7 @@ export type Database = {
         Args: { _org: string; _user: string }
         Returns: Database["public"]["Enums"]["org_role_enum"]
       }
+      record_reel_view: { Args: { _post: string }; Returns: undefined }
       send_message: {
         Args: { _attachment_url?: string; _body: string; _conversation: string }
         Returns: string
@@ -2257,6 +2514,8 @@ export type Database = {
         }
         Returns: string
       }
+      usage_day: { Args: never; Returns: string }
+      usage_status: { Args: { _kind: string }; Returns: Json }
       user_can: { Args: { _feature: string; _user: string }; Returns: boolean }
       username_available: { Args: { _username: string }; Returns: boolean }
       users_with_active_story: { Args: { _ids: string[] }; Returns: string[] }
