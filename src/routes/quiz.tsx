@@ -314,7 +314,7 @@ function QuizPage() {
                 ))}
               </div>
               <div className="mb-3 flex gap-1 overflow-x-auto">
-                {(["all", "church", "district", "conference"] as const).map((s) => (
+                {(["all", "church", "conference"] as const).map((s) => (
                   <button key={s} onClick={() => setScope(s)} className={`shrink-0 rounded-full px-3 py-1 text-xs capitalize ${scope === s ? "grad-brand text-white" : "bg-muted text-muted-foreground"}`}>{s === "all" ? "Everyone" : `My ${s}`}</button>
                 ))}
               </div>
