@@ -82,13 +82,20 @@ function ChatWindow({ id }: { id: string }) {
           messages: next.slice(-40),
           location: coords ?? undefined,
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          requestId: `${id}:${next.length}`,
         },
       });
       const done: Msg[] = [...next, { role: "assistant", content: reply || "(no response)" }];
       setMessages(done);
       await save(done);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to reach Advent AI");
+      const msg = err instanceof Error ? err.message : "Failed to reach Advent AI";
+      if (msg.includes("LIMIT:")) {
+        const clean = msg.slice(msg.indexOf("LIMIT:") + 6).trim();
+        toast.error(clean, clean.includes("Plus") && clean.includes("free")
+          ? { action: { label: "Explore Plus", onClick: () => navigate({ to: "/plus" }) }, duration: 10000 }
+          : { duration: 8000 });
+      } else toast.error(msg);
     } finally {
       setBusy(false);
       inputRef.current?.focus();
