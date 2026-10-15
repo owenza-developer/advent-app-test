@@ -5,3 +5,9 @@
 - [x] Delete all accounts except admin @tigerowens
 - [x] Add AdventNet Plus comparison, planned allowances, and payment availability notes without changing existing access.
 - [x] Link Plus from profile and the existing menu; verify navigation and small-screen display.
+- [ ] Finish Conference → Church selection and approved-entry requests.
+- [ ] Add church/conference community pages and clickable affiliations on all profiles.
+- [ ] Enhance the story rail, creation preview, and full-screen viewer.
+- [ ] Finish Reels interactions and supported publishing tools.
+- [ ] Add admin Plus, allowance, and hierarchy-request controls; update Plus comparison.
+- [ ] Test daily allowances and verify updated screens.
