@@ -11,3 +11,4 @@
 - [ ] Finish Reels interactions and supported publishing tools.
 - [ ] Add admin Plus, allowance, and hierarchy-request controls; update Plus comparison.
 - [ ] Test daily allowances and verify updated screens.
+- [ ] Permanently remove Station and District from setup, profiles, app flows, and stored schema/data, while keeping Conference → Church.
