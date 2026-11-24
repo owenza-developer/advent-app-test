@@ -9,11 +9,23 @@ import { PostCard, type FeedPost } from "@/components/PostCard";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/u/$username")({
-  head: ({ params }) => ({ meta: [{ title: `@${params.username} — AdventNet` }] }),
+  head: ({ params }) => ({
+    meta: [
+      { title: `@${params.username} — AdventNet` },
+      { name: "description", content: `View @${params.username}’s AdventNet profile, church community, and shared posts.` },
+      { property: "og:title", content: `@${params.username} — AdventNet` },
+      { property: "og:description", content: `View @${params.username}’s AdventNet profile, church community, and shared posts.` },
+      { property: "og:type", content: "profile" },
+      { property: "og:url", content: `https://advent-app-test.lovable.app/u/${encodeURIComponent(params.username)}` },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: `https://advent-app-test.lovable.app/u/${encodeURIComponent(params.username)}` }],
+  }),
   component: UserProfile,
 });
 
 type Prof = { id: string; display_name: string; username: string; avatar_url: string | null; bio: string | null };
+type Affiliation = { conference: { id: string; name: string } | null; church: { id: string; name: string } | null };
 
 function UserProfile() {
   const { username } = Route.useParams();
@@ -25,6 +37,8 @@ function UserProfile() {
   const [hasStory, setHasStory] = useState(false);
   const [counts, setCounts] = useState({ posts: 0, followers: 0, following: 0 });
   const [busyMsg, setBusyMsg] = useState(false);
+  const [affiliation, setAffiliation] = useState<Affiliation | null>(null);
+  const [departments, setDepartments] = useState<Array<{ id: string; name: string }>>([]);
 
   useEffect(() => {
     (async () => {
@@ -35,6 +49,13 @@ function UserProfile() {
       const { data: p } = await supabase.from("profiles").select("id, display_name, username, avatar_url, bio").ilike("username", username).maybeSingle();
       if (!p) return;
       setProf(p as Prof);
+
+      const [{ data: membership }, { data: departmentRows }] = await Promise.all([
+        supabase.from("user_memberships").select("conference:conferences(id, name), church:churches(id, name)").eq("user_id", p.id).maybeSingle(),
+        supabase.from("user_departments").select("departments(id, name)").eq("user_id", p.id),
+      ]);
+      setAffiliation((membership as unknown as Affiliation | null) ?? null);
+      setDepartments((departmentRows ?? []).map((row) => row.departments as unknown as { id: string; name: string }).filter(Boolean));
 
       const { data: raw } = await supabase.from("posts").select("id, author_id, content, image_url, video_url, is_reel, scope, created_at").eq("author_id", p.id).order("created_at", { ascending: false });
       setPosts((raw ?? []).map((r) => ({ ...r, profile: { display_name: p.display_name, username: p.username, avatar_url: p.avatar_url } })) as FeedPost[]);
@@ -108,6 +129,25 @@ function UserProfile() {
               {prof.bio && <p className="mt-1 text-sm">{prof.bio}</p>}
             </div>
           </div>
+          {(affiliation?.church || affiliation?.conference || departments.length > 0) && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {affiliation?.church && (
+                <Link to="/churches/$id" params={{ id: affiliation.church.id }} className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/15">
+                  {affiliation.church.name}
+                </Link>
+              )}
+              {affiliation?.conference && (
+                <Link to="/conferences/$id" params={{ id: affiliation.conference.id }} className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/15">
+                  {affiliation.conference.name}
+                </Link>
+              )}
+              {departments.map((department) => (
+                <Link key={department.id} to="/d/$id" params={{ id: department.id }} className="rounded-full bg-muted px-3 py-1 text-xs hover:bg-accent">
+                  {department.name}
+                </Link>
+              ))}
+            </div>
+          )}
           <div className="mt-4 grid grid-cols-3 gap-2 border-t pt-3 text-center">
             <div><p className="text-lg font-semibold">{counts.posts}</p><p className="text-xs text-muted-foreground">Posts</p></div>
             <div><p className="text-lg font-semibold">{counts.followers}</p><p className="text-xs text-muted-foreground">Followers</p></div>

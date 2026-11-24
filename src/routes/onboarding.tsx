@@ -18,13 +18,9 @@ function Onboarding() {
   const [userId, setUserId] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [conferences, setConferences] = useState<Row[]>([]);
-  const [stations, setStations] = useState<Row[]>([]);
-  const [districts, setDistricts] = useState<Row[]>([]);
   const [churches, setChurches] = useState<Row[]>([]);
   const [departments, setDepartments] = useState<Row[]>([]);
   const [conf, setConf] = useState<string | null>(null);
-  const [station, setStation] = useState<string | null>(null);
-  const [district, setDistrict] = useState<string | null>(null);
   const [church, setChurch] = useState<string | null>(null);
   const [depts, setDepts] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
@@ -41,31 +37,23 @@ function Onboarding() {
     supabase.from("departments").select("id, name").order("name").then(({ data }) => setDepartments(data ?? []));
   }, []);
   useEffect(() => {
-    if (!conf) return setStations([]);
-    supabase.from("stations").select("id, name").eq("conference_id", conf).order("name").then(({ data }) => setStations(data ?? []));
+    if (!conf) return setChurches([]);
+    supabase.from("churches").select("id, name").eq("conference_id", conf).order("name").then(({ data }) => setChurches(data ?? []));
   }, [conf]);
-  useEffect(() => {
-    if (!station) return setDistricts([]);
-    supabase.from("districts").select("id, name").eq("station_id", station).order("name").then(({ data }) => setDistricts(data ?? []));
-  }, [station]);
-  useEffect(() => {
-    if (!district) return setChurches([]);
-    supabase.from("churches").select("id, name").eq("district_id", district).order("name").then(({ data }) => setChurches(data ?? []));
-  }, [district]);
 
-  async function addRow(table: "conferences" | "stations" | "districts" | "churches", name: string, parent?: Record<string, string>) {
+  async function addRow(table: "conferences" | "churches", name: string, parent?: Record<string, string>) {
     if (!userId) return;
     const clean = name.trim().toUpperCase();
     if (!clean) return;
+    if (table === "churches" && !conf) return;
     const payload = { name: clean, created_by: userId, ...(parent ?? {}) };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let { data, error } = await (supabase.from(table) as any).insert(payload).select("id, name").single();
     if (error) {
-      // Already exists (unique index) — reuse the existing entry instead of duplicating.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      let q: any = supabase.from(table).select("id, name").eq("name", clean);
-      for (const [k, v] of Object.entries(parent ?? {})) q = q.eq(k, v);
-      const { data: existing } = await q.maybeSingle();
+      const { data: candidates } = table === "churches"
+        ? await supabase.from("churches").select("id, name").eq("conference_id", conf)
+        : await supabase.from("conferences").select("id, name");
+      const existing = candidates?.find((row) => row.name.trim().toUpperCase() === clean);
       if (!existing) { toast.error(error.message); return; }
       data = existing;
       toast.info(`${clean} already exists — selected it for you`);
@@ -74,8 +62,6 @@ function Onboarding() {
     const upsert = (prev: Row[]) =>
       (prev.some((r) => r.id === data.id) ? prev : [...prev, data]).sort((a, b) => a.name.localeCompare(b.name));
     if (table === "conferences") { setConferences(upsert); setConf(data.id); }
-    if (table === "stations") { setStations(upsert); setStation(data.id); }
-    if (table === "districts") { setDistricts(upsert); setDistrict(data.id); }
     if (table === "churches") { setChurches(upsert); setChurch(data.id); }
   }
 
@@ -84,7 +70,7 @@ function Onboarding() {
     setSaving(true);
     try {
       const { error: e1 } = await supabase.from("user_memberships").upsert({
-        user_id: userId, conference_id: conf, station_id: station, district_id: district, church_id: church,
+        user_id: userId, conference_id: conf, station_id: null, district_id: null, church_id: church,
       });
       if (e1) throw e1;
       if (depts.size) {
@@ -104,23 +90,13 @@ function Onboarding() {
   const steps = [
     { title: "Conference", value: conf, render: () => (
       <OrgCombobox label="Conference" items={conferences} value={conf}
-        onSelect={(id) => { setConf(id); setStation(null); setDistrict(null); setChurch(null); }}
+        onSelect={(id) => { setConf(id); setChurch(null); }}
         onCreate={(n) => addRow("conferences", n)} />
-    )},
-    { title: "Station", value: station, render: () => (
-      <OrgCombobox label="Station / Field" items={stations} value={station}
-        onSelect={(id) => { setStation(id); setDistrict(null); setChurch(null); }}
-        onCreate={(n) => addRow("stations", n, { conference_id: conf! })} disabled={!conf} />
-    )},
-    { title: "District", value: district, render: () => (
-      <OrgCombobox label="District" items={districts} value={district}
-        onSelect={(id) => { setDistrict(id); setChurch(null); }}
-        onCreate={(n) => addRow("districts", n, { station_id: station! })} disabled={!station} />
     )},
     { title: "Church", value: church, render: () => (
       <OrgCombobox label="Local Church" items={churches} value={church}
         onSelect={setChurch}
-        onCreate={(n) => addRow("churches", n, { district_id: district! })} disabled={!district} />
+        onCreate={(n) => addRow("churches", n, conf ? { conference_id: conf } : undefined)} disabled={!conf} />
     )},
     { title: "Departments", value: depts.size ? "y" : null, render: () => (
       <div className="space-y-2">
@@ -145,7 +121,7 @@ function Onboarding() {
   ];
 
   const current = steps[step];
-  const canNext = step < 4 ? !!current.value : true;
+  const canNext = step === 0 ? !!conf : step === 1 ? !!church : true;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-accent/40 to-background px-4 py-8">

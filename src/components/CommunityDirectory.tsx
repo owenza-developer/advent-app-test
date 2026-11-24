@@ -133,9 +133,7 @@ export function CommunityDirectory({ kind }: { kind: DirectoryKind }) {
 
         <div className="space-y-2">
           {filtered.map((row) => {
-            const href = kind === "churches" ? "/churches/$id" : "/conferences/$id";
-            return (
-              <Link key={row.id} to={href} params={{ id: row.id }} className="block">
+            const content = (
                 <Card className="flex items-center gap-3 p-3 transition hover:bg-accent/60">
                   <Avatar src={row.avatar_url} name={row.name} seed={row.id} size="lg" />
                   <div className="min-w-0 flex-1">
@@ -151,7 +149,11 @@ export function CommunityDirectory({ kind }: { kind: DirectoryKind }) {
                   </div>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                 </Card>
-              </Link>
+            );
+            return kind === "churches" ? (
+              <Link key={row.id} to="/churches/$id" params={{ id: row.id }} className="block">{content}</Link>
+            ) : (
+              <Link key={row.id} to="/conferences/$id" params={{ id: row.id }} className="block">{content}</Link>
             );
           })}
         </div>

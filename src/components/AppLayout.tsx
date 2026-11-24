@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Home, LogOut, User as UserIcon, Sun, Moon, MonitorSmartphone, Sparkles, Film,
   Bookmark, MessageSquare, Users as UsersIcon, Building2, MoreHorizontal, Search, CalendarDays,
-  BadgeCheck, ShieldCheck, BookOpen, Music4, Radio,
+  BadgeCheck, ShieldCheck, BookOpen, Music4, Radio, Church,
 } from "lucide-react";
 
 import { useEffect, useState, type ReactNode } from "react";
@@ -121,6 +121,12 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
 
                 <DropdownMenuItem onClick={() => navigate({ to: "/organizations" })}>
                   <Building2 className="mr-2 h-4 w-4" /> Organizations
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate({ to: "/churches" })}>
+                  <Church className="mr-2 h-4 w-4" /> Churches
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate({ to: "/conferences" })}>
+                  <Building2 className="mr-2 h-4 w-4" /> Conferences
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate({ to: "/people" })}>
                   <UsersIcon className="mr-2 h-4 w-4" /> People

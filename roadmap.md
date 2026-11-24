@@ -5,10 +5,11 @@
 - [x] Delete all accounts except admin @tigerowens
 - [x] Add AdventNet Plus comparison, planned allowances, and payment availability notes without changing existing access.
 - [x] Link Plus from profile and the existing menu; verify navigation and small-screen display.
-- [ ] Finish Conference → Church selection and approved-entry requests.
-- [ ] Add church/conference community pages and clickable affiliations on all profiles.
+- [x] Simplify setup to Conference → Church → optional departments and prevent duplicate church names per conference.
+- [x] Add searchable church/conference directories and detail pages with scoped, permission-checked posts.
+- [x] Show clickable church/conference affiliations and optional departments on profiles.
 - [ ] Enhance the story rail, creation preview, and full-screen viewer.
 - [ ] Finish Reels interactions and supported publishing tools.
 - [ ] Add admin Plus, allowance, and hierarchy-request controls; update Plus comparison.
 - [ ] Test daily allowances and verify updated screens.
-- [ ] Permanently remove Station and District from setup, profiles, app flows, and stored schema/data, while keeping Conference → Church.
+- [ ] Finish retiring Station and District schema and stored records after removing their remaining quiz and AI references.

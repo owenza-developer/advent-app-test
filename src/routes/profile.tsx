@@ -25,10 +25,8 @@ export const Route = createFileRoute("/profile")({
 });
 
 type Membership = {
-  conference?: { name: string } | null;
-  station?: { name: string } | null;
-  district?: { name: string } | null;
-  church?: { name: string } | null;
+  conference?: { id: string; name: string } | null;
+  church?: { id: string; name: string } | null;
 };
 
 function ProfilePage() {
@@ -58,7 +56,7 @@ function ProfilePage() {
       setAvatarUrl(p?.avatar_url ?? null);
       setCountry(p?.country_code ?? null);
       const { data: m } = await supabase.from("user_memberships")
-        .select("conference:conferences(name), station:stations(name), district:districts(name), church:churches(name)")
+        .select("conference:conferences(id, name), church:churches(id, name)")
         .eq("user_id", data.user.id).maybeSingle();
       setMembership(m as never);
       const { data: ud } = await supabase.from("user_departments").select("departments(id, name)").eq("user_id", data.user.id);
@@ -105,13 +103,6 @@ function ProfilePage() {
     else { toast.success("Profile updated"); setEditing(false); }
   }
 
-  const chips = [
-    membership?.church?.name,
-    membership?.district?.name,
-    membership?.station?.name,
-    membership?.conference?.name,
-  ].filter(Boolean) as string[];
-
   return (
     <AppLayout>
       <div className="mx-auto max-w-lg space-y-5 pt-2">
@@ -139,11 +130,18 @@ function ProfilePage() {
           {username && <p className="text-sm text-muted-foreground">@{username}</p>}
           {bio && <p className="mt-1 whitespace-pre-wrap text-sm">{bio}</p>}
 
-          {(chips.length > 0 || depts.length > 0) && (
+          {(membership?.church || membership?.conference || depts.length > 0) && (
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {chips.map((c) => (
-                <span key={c} className="rounded-full bg-muted px-3 py-1 text-xs">{c}</span>
-              ))}
+              {membership?.church && (
+                <Link to="/churches/$id" params={{ id: membership.church.id }} className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/15">
+                  {membership.church.name}
+                </Link>
+              )}
+              {membership?.conference && (
+                <Link to="/conferences/$id" params={{ id: membership.conference.id }} className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/15">
+                  {membership.conference.name}
+                </Link>
+              )}
               {depts.map((d) => (
                 <Link key={d.id} to="/d/$id" params={{ id: d.id }} className="rounded-full bg-primary/10 px-3 py-1 text-xs text-primary">
                   {d.name}
