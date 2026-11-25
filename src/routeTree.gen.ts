@@ -15,6 +15,8 @@ import { Route as AdventAiRouteImport } from './routes/advent-ai'
 import { Route as AppealRouteImport } from './routes/appeal'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BibleRouteImport } from './routes/bible'
+import { Route as ChurchesRouteImport } from './routes/churches'
+import { Route as ConferencesRouteImport } from './routes/conferences'
 import { Route as DepartmentsRouteImport } from './routes/departments'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as GroupsRouteImport } from './routes/groups'
@@ -33,6 +35,8 @@ import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as AdventAiIdRouteImport } from './routes/advent-ai.$id'
 import { Route as CallRoomRouteImport } from './routes/call.$room'
+import { Route as ChurchesIdRouteImport } from './routes/churches.$id'
+import { Route as ConferencesIdRouteImport } from './routes/conferences.$id'
 import { Route as DIdRouteImport } from './routes/d.$id'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as GSlugRouteImport } from './routes/g.$slug'
@@ -70,6 +74,16 @@ const AuthRoute = AuthRouteImport.update({
 const BibleRoute = BibleRouteImport.update({
   id: '/bible',
   path: '/bible',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChurchesRoute = ChurchesRouteImport.update({
+  id: '/churches',
+  path: '/churches',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConferencesRoute = ConferencesRouteImport.update({
+  id: '/conferences',
+  path: '/conferences',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DepartmentsRoute = DepartmentsRouteImport.update({
@@ -162,6 +176,16 @@ const CallRoomRoute = CallRoomRouteImport.update({
   path: '/call/$room',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChurchesIdRoute = ChurchesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ChurchesRoute,
+} as any)
+const ConferencesIdRoute = ConferencesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ConferencesRoute,
+} as any)
 const DIdRoute = DIdRouteImport.update({
   id: '/d/$id',
   path: '/d/$id',
@@ -210,6 +234,8 @@ export interface FileRoutesByFullPath {
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
+  '/churches': typeof ChurchesRouteWithChildren
+  '/conferences': typeof ConferencesRouteWithChildren
   '/departments': typeof DepartmentsRoute
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
@@ -228,6 +254,8 @@ export interface FileRoutesByFullPath {
   '/saved': typeof SavedRoute
   '/advent-ai/$id': typeof AdventAiIdRoute
   '/call/$room': typeof CallRoomRoute
+  '/churches/$id': typeof ChurchesIdRoute
+  '/conferences/$id': typeof ConferencesIdRoute
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
   '/g/$slug': typeof GSlugRoute
@@ -244,6 +272,8 @@ export interface FileRoutesByTo {
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
+  '/churches': typeof ChurchesRouteWithChildren
+  '/conferences': typeof ConferencesRouteWithChildren
   '/departments': typeof DepartmentsRoute
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
@@ -262,6 +292,8 @@ export interface FileRoutesByTo {
   '/saved': typeof SavedRoute
   '/advent-ai/$id': typeof AdventAiIdRoute
   '/call/$room': typeof CallRoomRoute
+  '/churches/$id': typeof ChurchesIdRoute
+  '/conferences/$id': typeof ConferencesIdRoute
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
   '/g/$slug': typeof GSlugRoute
@@ -279,6 +311,8 @@ export interface FileRoutesById {
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
+  '/churches': typeof ChurchesRouteWithChildren
+  '/conferences': typeof ConferencesRouteWithChildren
   '/departments': typeof DepartmentsRoute
   '/events': typeof EventsRouteWithChildren
   '/groups': typeof GroupsRoute
@@ -297,6 +331,8 @@ export interface FileRoutesById {
   '/saved': typeof SavedRoute
   '/advent-ai/$id': typeof AdventAiIdRoute
   '/call/$room': typeof CallRoomRoute
+  '/churches/$id': typeof ChurchesIdRoute
+  '/conferences/$id': typeof ConferencesIdRoute
   '/d/$id': typeof DIdRoute
   '/events/$id': typeof EventsIdRoute
   '/g/$slug': typeof GSlugRoute
@@ -315,6 +351,8 @@ export interface FileRouteTypes {
     | '/appeal'
     | '/auth'
     | '/bible'
+    | '/churches'
+    | '/conferences'
     | '/departments'
     | '/events'
     | '/groups'
@@ -333,6 +371,8 @@ export interface FileRouteTypes {
     | '/saved'
     | '/advent-ai/$id'
     | '/call/$room'
+    | '/churches/$id'
+    | '/conferences/$id'
     | '/d/$id'
     | '/events/$id'
     | '/g/$slug'
@@ -349,6 +389,8 @@ export interface FileRouteTypes {
     | '/appeal'
     | '/auth'
     | '/bible'
+    | '/churches'
+    | '/conferences'
     | '/departments'
     | '/events'
     | '/groups'
@@ -367,6 +409,8 @@ export interface FileRouteTypes {
     | '/saved'
     | '/advent-ai/$id'
     | '/call/$room'
+    | '/churches/$id'
+    | '/conferences/$id'
     | '/d/$id'
     | '/events/$id'
     | '/g/$slug'
@@ -383,6 +427,8 @@ export interface FileRouteTypes {
     | '/appeal'
     | '/auth'
     | '/bible'
+    | '/churches'
+    | '/conferences'
     | '/departments'
     | '/events'
     | '/groups'
@@ -401,6 +447,8 @@ export interface FileRouteTypes {
     | '/saved'
     | '/advent-ai/$id'
     | '/call/$room'
+    | '/churches/$id'
+    | '/conferences/$id'
     | '/d/$id'
     | '/events/$id'
     | '/g/$slug'
@@ -418,6 +466,8 @@ export interface RootRouteChildren {
   AppealRoute: typeof AppealRoute
   AuthRoute: typeof AuthRoute
   BibleRoute: typeof BibleRoute
+  ChurchesRoute: typeof ChurchesRouteWithChildren
+  ConferencesRoute: typeof ConferencesRouteWithChildren
   DepartmentsRoute: typeof DepartmentsRoute
   EventsRoute: typeof EventsRouteWithChildren
   GroupsRoute: typeof GroupsRoute
@@ -483,6 +533,20 @@ declare module '@tanstack/react-router' {
       path: '/bible'
       fullPath: '/bible'
       preLoaderRoute: typeof BibleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/churches': {
+      id: '/churches'
+      path: '/churches'
+      fullPath: '/churches'
+      preLoaderRoute: typeof ChurchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conferences': {
+      id: '/conferences'
+      path: '/conferences'
+      fullPath: '/conferences'
+      preLoaderRoute: typeof ConferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/departments': {
@@ -611,6 +675,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CallRoomRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/churches/$id': {
+      id: '/churches/$id'
+      path: '/$id'
+      fullPath: '/churches/$id'
+      preLoaderRoute: typeof ChurchesIdRouteImport
+      parentRoute: typeof ChurchesRoute
+    }
+    '/conferences/$id': {
+      id: '/conferences/$id'
+      path: '/$id'
+      fullPath: '/conferences/$id'
+      preLoaderRoute: typeof ConferencesIdRouteImport
+      parentRoute: typeof ConferencesRoute
+    }
     '/d/$id': {
       id: '/d/$id'
       path: '/d/$id'
@@ -682,6 +760,30 @@ const AdventAiRouteWithChildren = AdventAiRoute._addFileChildren(
   AdventAiRouteChildren,
 )
 
+interface ChurchesRouteChildren {
+  ChurchesIdRoute: typeof ChurchesIdRoute
+}
+
+const ChurchesRouteChildren: ChurchesRouteChildren = {
+  ChurchesIdRoute: ChurchesIdRoute,
+}
+
+const ChurchesRouteWithChildren = ChurchesRoute._addFileChildren(
+  ChurchesRouteChildren,
+)
+
+interface ConferencesRouteChildren {
+  ConferencesIdRoute: typeof ConferencesIdRoute
+}
+
+const ConferencesRouteChildren: ConferencesRouteChildren = {
+  ConferencesIdRoute: ConferencesIdRoute,
+}
+
+const ConferencesRouteWithChildren = ConferencesRoute._addFileChildren(
+  ConferencesRouteChildren,
+)
+
 interface EventsRouteChildren {
   EventsIdRoute: typeof EventsIdRoute
 }
@@ -733,6 +835,8 @@ const rootRouteChildren: RootRouteChildren = {
   AppealRoute: AppealRoute,
   AuthRoute: AuthRoute,
   BibleRoute: BibleRoute,
+  ChurchesRoute: ChurchesRouteWithChildren,
+  ConferencesRoute: ConferencesRouteWithChildren,
   DepartmentsRoute: DepartmentsRoute,
   EventsRoute: EventsRouteWithChildren,
   GroupsRoute: GroupsRoute,

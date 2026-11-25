@@ -6,7 +6,7 @@
 - [x] Add AdventNet Plus comparison, planned allowances, and payment availability notes without changing existing access.
 - [x] Link Plus from profile and the existing menu; verify navigation and small-screen display.
 - [x] Simplify setup to Conference → Church → optional departments and prevent duplicate church names per conference.
-- [x] Add searchable church/conference directories and detail pages with scoped, permission-checked posts.
+- [ ] Verify the church/conference directories and detail pages now resolve, load community data, and navigate correctly.
 - [x] Show clickable church/conference affiliations and optional departments on profiles.
 - [ ] Enhance the story rail, creation preview, and full-screen viewer.
 - [ ] Finish Reels interactions and supported publishing tools.

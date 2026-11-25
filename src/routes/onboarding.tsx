@@ -51,7 +51,7 @@ function Onboarding() {
     let { data, error } = await (supabase.from(table) as any).insert(payload).select("id, name").single();
     if (error) {
       const { data: candidates } = table === "churches"
-        ? await supabase.from("churches").select("id, name").eq("conference_id", conf)
+        ? await supabase.from("churches").select("id, name").eq("conference_id", conf ?? "")
         : await supabase.from("conferences").select("id, name");
       const existing = candidates?.find((row) => row.name.trim().toUpperCase() === clean);
       if (!existing) { toast.error(error.message); return; }
