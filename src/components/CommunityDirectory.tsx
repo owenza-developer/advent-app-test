@@ -150,14 +150,57 @@ export function CommunityDirectory({ kind }: { kind: DirectoryKind }) {
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                 </Card>
             );
-            return kind === "churches" ? (
-              <Link key={row.id} to="/churches/$id" params={{ id: row.id }} className="block">{content}</Link>
-            ) : (
-              <Link key={row.id} to="/conferences/$id" params={{ id: row.id }} className="block">{content}</Link>
-            );
-          })}
-        </div>
-      </div>
+            
+return kind === "churches" ? (
+  <div
+    key={row.id}
+    role="link"
+    tabIndex={0}
+    className="block cursor-pointer"
+    onClick={() =>
+      navigate({
+        to: "/churches/$id",
+        params: { id: row.id },
+      })
+    }
+    onKeyDown={(event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        navigate({
+          to: "/churches/$id",
+          params: { id: row.id },
+        });
+      }
+    }}
+  >
+    {content}
+  </div>
+) : (
+  <div
+    key={row.id}
+    role="link"
+    tabIndex={0}
+    className="block cursor-pointer"
+    onClick={() =>
+      navigate({
+        to: "/conferences/$id",
+        params: { id: row.id },
+      })
+    }
+    onKeyDown={(event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        navigate({
+          to: "/conferences/$id",
+          params: { id: row.id },
+        });
+      }
+    }}
+  >
+    {content}
+  </div>
+);
+
     </AppLayout>
   );
 }
