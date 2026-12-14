@@ -164,8 +164,27 @@ export function CommunityDirectory({ kind }: { kind: DirectoryKind }) {
               </Card>
             );
 
-            const destination =
-              kind === "churches" ? "/churches/$id" : "/conferences/$id";
+            
+return kind === "churches" ? (
+  <Link
+    key={row.id}
+    to="/churches/$id"
+    params={{ id: row.id }}
+    className="block"
+  >
+    {content}
+  </Link>
+) : (
+  <Link
+    key={row.id}
+    to="/conferences/$id"
+    params={{ id: row.id }}
+    className="block"
+  >
+    {content}
+  </Link>
+);
+
 
             return (
               <div
