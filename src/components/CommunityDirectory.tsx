@@ -131,76 +131,70 @@ export function CommunityDirectory({ kind }: { kind: DirectoryKind }) {
           </Card>
         )}
 
+       
         <div className="space-y-2">
           {filtered.map((row) => {
             const content = (
-                <Card className="flex items-center gap-3 p-3 transition hover:bg-accent/60">
-                  <Avatar src={row.avatar_url} name={row.name} seed={row.id} size="lg" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{row.name}</p>
-                    {kind === "churches" ? (
-                      <div className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
-                        {row.location && <><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{row.location}</span></>}
-                        {row.conference_name && <span className="truncate">{row.location ? "· " : ""}{row.conference_name}</span>}
-                      </div>
-                    ) : (
-                      <p className="mt-0.5 text-xs text-muted-foreground">{row.church_count ?? 0} churches</p>
-                    )}
-                  </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                </Card>
+              <Card className="flex items-center gap-3 p-3 transition hover:bg-accent/60">
+                <Avatar src={row.avatar_url} name={row.name} seed={row.id} size="lg" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{row.name}</p>
+                  {kind === "churches" ? (
+                    <div className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+                      {row.location && (
+                        <>
+                          <MapPin className="h-3 w-3 shrink-0" />
+                          <span className="truncate">{row.location}</span>
+                        </>
+                      )}
+                      {row.conference_name && (
+                        <span className="truncate">
+                          {row.location ? "· " : ""}
+                          {row.conference_name}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {row.church_count ?? 0} churches
+                    </p>
+                  )}
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+              </Card>
             );
-            
-return kind === "churches" ? (
-  <div
-    key={row.id}
-    role="link"
-    tabIndex={0}
-    className="block cursor-pointer"
-    onClick={() =>
-      navigate({
-        to: "/churches/$id",
-        params: { id: row.id },
-      })
-    }
-    onKeyDown={(event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        navigate({
-          to: "/churches/$id",
-          params: { id: row.id },
-        });
-      }
-    }}
-  >
-    {content}
-  </div>
-) : (
-  <div
-    key={row.id}
-    role="link"
-    tabIndex={0}
-    className="block cursor-pointer"
-    onClick={() =>
-      navigate({
-        to: "/conferences/$id",
-        params: { id: row.id },
-      })
-    }
-    onKeyDown={(event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        navigate({
-          to: "/conferences/$id",
-          params: { id: row.id },
-        });
-      }
-    }}
-  >
-    {content}
-  </div>
-);
 
+            const destination =
+              kind === "churches" ? "/churches/$id" : "/conferences/$id";
+
+            return (
+              <div
+                key={row.id}
+                role="link"
+                tabIndex={0}
+                className="block cursor-pointer"
+                onClick={() =>
+                  navigate({
+                    to: destination,
+                    params: { id: row.id },
+                  })
+                }
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    navigate({
+                      to: destination,
+                      params: { id: row.id },
+                    });
+                  }
+                }}
+              >
+                {content}
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </AppLayout>
   );
 }
