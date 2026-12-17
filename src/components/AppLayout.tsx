@@ -79,13 +79,13 @@ export function AppLayout({ children, fullBleed = false }: { children: ReactNode
           </Link>
 
           <div className="ml-auto flex items-center gap-1">
-            <Link
-              to="/people"
-              className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
-              aria-label="Search people"
-            >
-              <Search className="h-5 w-5" />
-            </Link>
+           <Link
+  to="/search"
+  className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+  aria-label="Search AdventNet"
+>
+  <Search className="h-5 w-5" />
+</Link>
             <NotificationsBell />
 
             <DropdownMenu>
